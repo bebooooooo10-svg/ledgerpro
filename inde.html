@@ -1,0 +1,2783 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LedgerPro" />
+  <title>LedgerPro</title>
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <!-- Google Fonts: Inter, IBM Plex Sans Arabic & Noto Sans Arabic -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans Arabic', 'IBM Plex Sans Arabic', sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    [dir="rtl"], [dir="rtl"] body, [dir="rtl"] * {
+      font-family: 'Noto Sans Arabic', 'IBM Plex Sans Arabic', 'Inter', sans-serif !important;
+      letter-spacing: 0 !important;
+      font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .protected-ui {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    body.tab-blurred #privacyVeil {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #privacyVeil {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #statementPrintArea, #statementPrintArea * {
+        visibility: visible;
+      }
+      #statementPrintArea {
+        position: fixed;
+        inset: 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+        padding: 16px !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen w-full overflow-x-hidden flex flex-col bg-slate-100 text-slate-900 protected-ui">
+
+  <!-- ================= TAB / WINDOW SNOOPING PROTECTION VEIL ================= -->
+  <div id="privacyVeil" class="fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center text-white">
+    <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 mb-3">
+      <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+      </svg>
+    </div>
+    <p data-i18n="veilTitle" class="text-base font-extrabold">LedgerPro — Active Privacy Shield</p>
+    <p data-i18n="veilSubtitle" class="text-xs text-slate-400 mt-1">Sensitive financial records are masked while switching windows</p>
+  </div>
+
+  <!-- ================= APP LOCK OVERLAY (PIN) ================= -->
+  <div id="appLockOverlay" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-7 text-center shadow-2xl text-white">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h2 data-i18n="lockTitle" class="text-lg font-extrabold mb-1">App Locked</h2>
+      <p data-i18n="lockSubtitle" class="text-xs text-slate-400 mb-5">Enter your 4-digit PIN to unlock LedgerPro records</p>
+
+      <div class="flex justify-center gap-3 mb-3" dir="ltr">
+        <div id="pinDot0" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></div>
+        <div id="pinDot1" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></div>
+        <div id="pinDot2" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></div>
+        <div id="pinDot3" class="w-3.5 h-3.5 rounded-full border-2 border-slate-600 transition-all"></div>
+      </div>
+      <p id="pinError" class="text-xs text-rose-400 min-h-[18px] mb-2"></p>
+
+      <div class="grid grid-cols-3 gap-2 max-w-[250px] mx-auto mb-4" dir="ltr">
+        <button type="button" onclick="pressPinDigit('1')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">1</button>
+        <button type="button" onclick="pressPinDigit('2')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">2</button>
+        <button type="button" onclick="pressPinDigit('3')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">3</button>
+        <button type="button" onclick="pressPinDigit('4')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">4</button>
+        <button type="button" onclick="pressPinDigit('5')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">5</button>
+        <button type="button" onclick="pressPinDigit('6')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">6</button>
+        <button type="button" onclick="pressPinDigit('7')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">7</button>
+        <button type="button" onclick="pressPinDigit('8')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">8</button>
+        <button type="button" onclick="pressPinDigit('9')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">9</button>
+        <button type="button" onclick="clearPinInput()" class="h-12 rounded-2xl bg-slate-800/50 hover:bg-slate-800 text-xs font-semibold text-slate-400 transition">C</button>
+        <button type="button" onclick="pressPinDigit('0')" class="h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-lg font-bold transition">0</button>
+        <button type="button" onclick="backspacePin()" class="h-12 rounded-2xl bg-slate-800/50 hover:bg-slate-800 flex items-center justify-center text-slate-300 transition">⌫</button>
+      </div>
+
+      <div class="text-xs text-slate-400 bg-slate-800/70 rounded-xl py-1.5 px-3 inline-block">
+        <span data-i18n="pinHintLabel">Default PIN:</span> <span class="font-mono font-bold text-emerald-400" id="pinHintCode">1234</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= INITIAL ONBOARDING / REGISTRATION MODAL ================= -->
+  <div id="onboardingModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-lg bg-white rounded-3xl border border-slate-200 shadow-2xl p-5 sm:p-7 my-auto">
+      <div class="flex items-center justify-between gap-2 pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-base shadow-sm">
+            LP
+          </div>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">LedgerPro</h2>
+            <p data-i18n="onboardSubtitle" class="text-xs text-slate-500">Create a new account or start quick workspace</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeOnboardingModal()" data-i18n="onboardSkipBtn" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          Skip / Preview
+        </button>
+      </div>
+
+      <form onsubmit="submitOnboarding(event)" class="mt-4 space-y-4">
+        <div>
+          <label data-i18n="onboardTypeLabel" class="block text-xs font-extrabold text-slate-700 mb-1.5">Account Type</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="selectOnboardType('individual')" id="onboardType-individual" class="p-3 rounded-2xl border text-start transition">
+              <div class="text-xs sm:text-sm font-extrabold" data-i18n="onboardIndTitle">Individual / Personal</div>
+              <div class="text-[11px] opacity-80 mt-0.5" data-i18n="onboardIndSub">Free up to 3 active debts</div>
+            </button>
+            <button type="button" onclick="selectOnboardType('company')" id="onboardType-company" class="p-3 rounded-2xl border text-start transition">
+              <div class="text-xs sm:text-sm font-extrabold" data-i18n="onboardCompTitle">Company / Business</div>
+              <div class="text-[11px] opacity-80 mt-0.5" data-i18n="onboardCompSub">Monthly/Yearly plans + team devices</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="onboardNameLabel" class="block text-xs font-bold text-slate-700 mb-1">Full Name</label>
+            <input type="text" id="onboardFullName" required data-i18n-placeholder="onboardNamePh" placeholder="e.g. Ali Hussein" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label data-i18n="onboardCompanyLabel" class="block text-xs font-bold text-slate-700 mb-1">Company / Shop Name</label>
+            <input type="text" id="onboardCompanyName" data-i18n-placeholder="onboardCompanyPh" placeholder="e.g. Tigris Trading Co." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label data-i18n="onboardContactLabel" class="block text-xs font-extrabold text-slate-700">Registration Method</label>
+            <div class="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200 text-xs font-bold">
+              <button type="button" onclick="setOnboardMethod('phone')" id="methodBtn-phone" data-i18n="methodPhone" class="px-2.5 py-1 rounded-lg transition">Phone Number</button>
+              <button type="button" onclick="setOnboardMethod('email')" id="methodBtn-email" data-i18n="methodEmail" class="px-2.5 py-1 rounded-lg transition">Email</button>
+            </div>
+          </div>
+
+          <div id="phoneInputGroup" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <select id="onboardCountrySelect" onchange="syncDialCode()" class="sm:col-span-5 px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="IQ|+964" selected>Iraq (+964)</option>
+              <option value="TR|+90">Turkey (+90)</option>
+              <option value="SY|+963">Syria (+963)</option>
+              <option value="SA|+966">Saudi Arabia (+966)</option>
+              <option value="AE|+971">UAE (+971)</option>
+              <option value="JO|+962">Jordan (+962)</option>
+              <option value="EG|+20">Egypt (+20)</option>
+              <option value="DE|+49">Germany (+49)</option>
+              <option value="FR|+33">France (+33)</option>
+              <option value="US|+1">United States (+1)</option>
+              <option value="IR|+98">Iran (+98)</option>
+              <option value="PK|+92">Pakistan (+92)</option>
+            </select>
+            <div class="sm:col-span-7 flex items-center rounded-xl border border-slate-300 overflow-hidden bg-white focus-within:ring-2 focus-within:ring-emerald-500" dir="ltr">
+              <span id="onboardDialPrefix" class="px-3 py-2.5 bg-slate-50 text-slate-700 font-mono text-xs font-bold border-e border-slate-200">+964</span>
+              <input type="tel" id="onboardPhoneInput" placeholder="750 123 4567" class="w-full px-3 py-2.5 text-sm font-mono focus:outline-none" />
+            </div>
+          </div>
+
+          <div id="emailInputGroup" class="hidden">
+            <input type="email" id="onboardEmailInput" placeholder="name@company.com" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
+
+        <button type="submit" data-i18n="onboardSubmitBtn" class="w-full py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm transition active:scale-95">
+          Save & Start LedgerPro
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= TOAST CONTAINER ================= -->
+  <div id="toastContainer" class="fixed bottom-4 inset-x-3 sm:inset-x-auto sm:end-6 z-[60] flex flex-col gap-2 pointer-events-none max-w-md"></div>
+
+  <!-- ================= TOP HEADER BAR ================= -->
+  <header class="sticky top-0 z-30 w-full bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm no-print">
+    <div class="w-full max-w-6xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Fixed Global Brand Name: LedgerPro -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">LedgerPro</span>
+            <span id="workspaceBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">Starter Company</span>
+          </div>
+          <p data-i18n="tagline" class="text-[11px] text-slate-500 truncate">Debt Ledger, Field Collection & Fraud Protection</p>
+        </div>
+      </div>
+
+      <!-- Right Controls -->
+      <div class="flex items-center flex-wrap gap-1.5">
+        <!-- 10-Language Compact Dropdown Icon (shows ONLY active code like EN / AR) -->
+        <div class="relative" id="langDropdownWrapper">
+          <button type="button" onclick="toggleLangMenu(event)" id="langDropdownBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-extrabold transition active:scale-95" aria-label="Language">
+            <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+            </svg>
+            <span id="activeLangCodeLabel" class="uppercase font-mono">EN</span>
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="langDropdownMenu" class="hidden absolute end-0 mt-1.5 w-48 bg-white rounded-2xl border border-slate-200 shadow-xl py-1.5 z-40 max-h-80 overflow-y-auto"></div>
+        </div>
+
+        <!-- Online / Offline Toggle -->
+        <button type="button" onclick="toggleOnlineStatus()" id="networkStatusBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition active:scale-95">
+          <span id="networkDot" class="w-2 h-2 rounded-full shrink-0"></span>
+          <span id="networkLabel" class="whitespace-nowrap">Cloud Connected</span>
+        </button>
+
+        <!-- Privacy Mask Toggle -->
+        <button type="button" onclick="togglePrivacyMode()" id="privacyBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition active:scale-95">
+          <svg id="eyeOpenIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+          </svg>
+          <svg id="eyeClosedIcon" class="w-4 h-4 hidden text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+          </svg>
+        </button>
+
+        <!-- Cloud & Device Control Modal Button -->
+        <button type="button" onclick="openCloudModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-xs font-bold transition active:scale-95">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+          </svg>
+          <span data-i18n="cloudBtn" class="hidden md:inline whitespace-nowrap">Cloud</span>
+        </button>
+
+        <!-- Registration / Profile Button -->
+        <button type="button" onclick="openOnboardingModal()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition active:scale-95">
+          <span data-i18n="regBtn">Register</span>
+        </button>
+
+        <!-- Lock Button -->
+        <button type="button" onclick="lockApp()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95">
+          <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span data-i18n="lockBtn" class="hidden sm:inline whitespace-nowrap">Lock</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Offline Banner -->
+    <div id="offlineBanner" class="hidden w-full bg-amber-500 text-slate-950 text-xs font-bold py-1.5 px-4 text-center">
+      <span data-i18n="offlineBanner">Offline mode active — entries are saved locally and sync automatically when online.</span>
+    </div>
+  </header>
+
+  <!-- ================= MAIN WORKSPACE ================= -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5">
+    <!-- Role & Plan Switcher Bar -->
+    <section class="w-full bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span data-i18n="roleSwitchTitle" class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Operating Role & Permissions</span>
+          <span id="activeUserSummary" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"></span>
+        </div>
+        <p id="roleDescription" class="text-xs sm:text-sm font-medium text-slate-700 mt-1"></p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="flex flex-wrap bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" onclick="setActiveRole('owner')" id="roleBtn-owner" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Company Admin</button>
+          <button type="button" onclick="setActiveRole('collector')" id="roleBtn-collector" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Collector / Maker</button>
+          <button type="button" onclick="setActiveRole('individual')" id="roleBtn-individual" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap">Individual</button>
+        </div>
+
+        <button type="button" onclick="openPlanModal()" id="planBadgeBtn" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition active:scale-95 whitespace-nowrap">
+          <span id="planBadgeText">Starter Company ($9)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Non-Intrusive Ad Banner (Shown ONLY on Free Individual Plan) -->
+    <section id="freeAdBanner" class="hidden w-full bg-gradient-to-r from-amber-50 via-white to-sky-50 rounded-2xl p-3.5 border border-amber-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <span data-i18n="adBadge" class="px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 text-[10px] font-extrabold shrink-0">Sponsored</span>
+        <div class="min-w-0">
+          <p data-i18n="adHeadline" class="text-xs sm:text-sm font-extrabold text-slate-900 truncate">Own a shop or company? Remove ads and link your team.</p>
+          <p data-i18n="adSub" class="text-[11px] text-slate-600 truncate">Start with Starter Plan at $9/mo (up to 50 clients + 2 phones + 1 PC).</p>
+        </div>
+      </div>
+      <button type="button" onclick="openPlanModal()" data-i18n="adCta" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold transition shrink-0">
+        Explore Plans
+      </button>
+    </section>
+
+    <!-- Top Summary KPI Cards -->
+    <section class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="w-full bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <span data-i18n="kpiConfirmed" class="text-xs font-bold text-slate-500 block">Confirmed Debts</span>
+        <div id="kpiConfirmedValue" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">$0</div>
+        <p data-i18n="kpiConfirmedSub" class="text-[11px] text-emerald-700 font-semibold mt-0.5">Verified & officially approved</p>
+      </div>
+
+      <div class="w-full bg-white rounded-2xl p-4 border border-amber-200 shadow-sm">
+        <span data-i18n="kpiPending" class="text-xs font-bold text-amber-800 block">Pending Confirmation</span>
+        <div id="kpiPendingValue" class="text-2xl font-extrabold text-amber-600 tabular-nums mt-1">$0</div>
+        <p data-i18n="kpiPendingSub" class="text-[11px] text-amber-700 font-semibold mt-0.5">Not deducted until verified</p>
+      </div>
+
+      <div class="w-full bg-white rounded-2xl p-4 border border-rose-200 shadow-sm">
+        <span data-i18n="kpiRejected" class="text-xs font-bold text-rose-800 block">Rejected / Protected</span>
+        <div id="kpiRejectedValue" class="text-2xl font-extrabold text-rose-600 tabular-nums mt-1">$0</div>
+        <p data-i18n="kpiRejectedSub" class="text-[11px] text-rose-700 font-semibold mt-0.5">Blocked unverified claims</p>
+      </div>
+
+      <div class="w-full bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+        <span id="kpiQuotaLabel" class="text-xs font-bold text-slate-500 block">Plan Client Capacity</span>
+        <div id="kpiQuotaValue" class="text-2xl font-extrabold text-slate-900 tabular-nums mt-1">2 / 50</div>
+        <p id="kpiQuotaSub" class="text-[11px] text-slate-500 font-semibold mt-0.5"></p>
+      </div>
+    </section>
+
+    <!-- Company-Specific Operational Panel (Visible when role === 'owner') -->
+    <section id="companyOpsPanel" class="hidden w-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 data-i18n="companyPanelTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Company Admin Panel — Collectors, Devices & Cloud</h2>
+          <p data-i18n="companyPanelSub" class="text-xs text-slate-500">Track collector receipts, unlink lost devices remotely, and export backups</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openStatementPreview()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            <span data-i18n="btnPrintStatement">Statement / Print</span>
+          </button>
+          <button type="button" onclick="exportStatementCSV()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+            <span data-i18n="btnExportCSV">Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+          <h3 data-i18n="collectorsTitle" class="text-xs font-extrabold text-slate-800 mb-2.5">Collectors / Makers Receipts (Confirmed)</h3>
+          <div id="collectorsSummaryList" class="space-y-2 text-xs"></div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
+              <h3 data-i18n="companySecurityTitle" class="text-xs font-extrabold text-slate-800">Linked Devices & Company Cloud</h3>
+              <span id="companyDevicesQuotaBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">2/2 phone • 1/1 PC</span>
+            </div>
+            <p data-i18n="companySecurityDesc" class="text-xs text-slate-600 leading-relaxed">
+              Your plan controls allowed phones and PCs, and lets you unlink lost devices remotely.
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="openCloudModal()" class="px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">
+              <span data-i18n="manageDevicesBtn">Manage Phones & PCs</span>
+            </button>
+            <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold transition">
+              <span data-i18n="backupNowBtn">Instant JSON Backup</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Split: Accounts Sidebar + Active Account Ledger & Installments -->
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+
+      <!-- Accounts List -->
+      <aside class="w-full lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-3.5 sm:p-4 border-b border-slate-100 flex items-center justify-between gap-2">
+          <h2 data-i18n="accountsListTitle" class="font-extrabold text-slate-900 text-sm sm:text-base">Accounts</h2>
+          <button type="button" onclick="openNewCustomerModal()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition active:scale-95 shrink-0">
+            <span data-i18n="addCustomerBtn">+ New Account</span>
+          </button>
+        </div>
+
+        <div class="p-3 border-b border-slate-100 bg-slate-50/60">
+          <input type="text" id="customerSearchInput" oninput="renderCustomerList()" data-i18n-placeholder="searchPlaceholder" placeholder="Search by name, phone, or company..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div id="customerListContainer" class="divide-y divide-slate-100 max-h-[380px] lg:max-h-[520px] overflow-y-auto"></div>
+      </aside>
+
+      <!-- Active Account Detail -->
+      <section class="w-full lg:col-span-8 space-y-4">
+        <div class="w-full bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="activeCustomerName" class="text-lg sm:text-xl font-extrabold text-slate-900"></h2>
+                <span id="activeCustomerCompany" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+                <span id="activeCustomerPhone" class="text-xs font-mono bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-lg" dir="ltr"></span>
+              </div>
+              <p id="activeCustomerNote" class="text-xs text-slate-500 mt-1"></p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200 shrink-0">
+              <div>
+                <span data-i18n="activeConfirmedLabel" class="text-[11px] font-bold text-slate-500 block">Confirmed Balance</span>
+                <span id="activeConfirmedBalance" class="text-xl sm:text-2xl font-extrabold text-emerald-700 tabular-nums">$0</span>
+              </div>
+              <div class="h-8 w-px bg-slate-200"></div>
+              <div>
+                <span data-i18n="activePendingLabel" class="text-[11px] font-bold text-amber-700 block">Pending</span>
+                <span id="activePendingBalance" class="text-lg font-extrabold text-amber-600 tabular-nums">$0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Smart Repeat-Fraud Radar Alert -->
+          <div id="repeatFraudRadarBanner" class="hidden mt-3.5 p-3.5 rounded-2xl bg-rose-50 border border-rose-300 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-sm">!</div>
+            <div class="text-xs sm:text-sm">
+              <h3 data-i18n="radarTitle" class="font-extrabold text-rose-900">Repeat-Claim Fraud Radar</h3>
+              <p data-i18n="radarBody" class="text-rose-800 mt-0.5 leading-relaxed">Warning: A new payment claim was submitted after a previously rejected claim on this account.</p>
+            </div>
+          </div>
+
+          <!-- Pending Verification Alert -->
+          <div id="fraudAlertBanner" class="hidden mt-3.5 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 flex items-start gap-3">
+            <div class="w-8 h-8 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0 mt-0.5 font-extrabold text-sm">?</div>
+            <div class="text-xs sm:text-sm">
+              <h3 data-i18n="fraudAlertTitle" class="font-extrabold text-amber-950">Pending Payment Notice Awaiting Verification</h3>
+              <p data-i18n="fraudAlertBody" class="text-amber-900 mt-0.5 leading-relaxed">This amount is NOT deducted from the confirmed balance until you verify receipt.</p>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2">
+            <button type="button" onclick="openTransactionModal('debt')" id="btnAddDebt" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition active:scale-95">
+              <span>+</span>
+              <span data-i18n="btnAddDebt">Add Debt</span>
+            </button>
+
+            <button type="button" onclick="openTransactionModal('payment')" id="btnAddPayment" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition active:scale-95">
+              <span>✓</span>
+              <span data-i18n="btnAddPayment">Payment Notice</span>
+            </button>
+
+            <button type="button" onclick="simulateFraudClaim()" id="btnSimulateFraud" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 font-bold text-xs transition active:scale-95">
+              <span>!</span>
+              <span data-i18n="btnSimulateFraud">Simulate Claim ($100)</span>
+            </button>
+
+            <button type="button" onclick="openStatementPreview()" id="btnAccountStatement" class="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 font-bold text-xs transition active:scale-95">
+              <span>📄</span>
+              <span data-i18n="btnAccountStatement">Statement</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Scheduled Repayment Installments -->
+        <div class="w-full bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 data-i18n="scheduleTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Scheduled Repayment Plan & Due Alerts</h3>
+              <p data-i18n="scheduleSub" class="text-xs text-slate-500">Organize installment dates and payment milestones for this account</p>
+            </div>
+            <button type="button" onclick="openScheduleModal()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition active:scale-95 shrink-0">
+              <span data-i18n="addInstallmentBtn">+ Add Installment</span>
+            </button>
+          </div>
+          <div id="installmentsContainer" class="space-y-2"></div>
+        </div>
+
+        <!-- Full Chronological Transaction & Audit Log -->
+        <div class="w-full bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 data-i18n="ledgerTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Full Chronological Activity & Audit Log</h3>
+              <p data-i18n="ledgerSubtitle" class="text-xs text-slate-500">Every entry is timestamped with reference code, actor, and verification status</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1 bg-slate-100 p-1 rounded-xl text-xs font-bold shrink-0">
+              <button type="button" onclick="setTxFilter('all')" id="filterBtn-all" class="px-2.5 py-1 rounded-lg transition">All</button>
+              <button type="button" onclick="setTxFilter('pending')" id="filterBtn-pending" class="px-2.5 py-1 rounded-lg transition">Pending</button>
+              <button type="button" onclick="setTxFilter('confirmed')" id="filterBtn-confirmed" class="px-2.5 py-1 rounded-lg transition">Confirmed</button>
+              <button type="button" onclick="setTxFilter('rejected')" id="filterBtn-rejected" class="px-2.5 py-1 rounded-lg transition">Rejected</button>
+            </div>
+          </div>
+
+          <div id="transactionsContainer" class="space-y-3"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================= MODAL: ADD TRANSACTION ================= -->
+  <div id="txModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-4">
+        <h3 data-i18n="txModalTitle" class="text-lg font-extrabold text-slate-900">Record New Entry</h3>
+        <button type="button" onclick="closeTxModal()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">✕</button>
+      </div>
+
+      <form onsubmit="submitTransactionForm(event)" class="space-y-3.5">
+        <input type="hidden" id="txTypeInput" value="payment" />
+
+        <div>
+          <label data-i18n="txAmountLabel" class="block text-xs font-bold text-slate-700 mb-1">Amount ($)</label>
+          <input type="number" id="txAmountInput" min="0.01" step="0.01" required placeholder="100" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-lg font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="txCollectorLabel" class="block text-xs font-bold text-slate-700 mb-1">Actor / Collector</label>
+            <select id="txActorSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="owner" data-i18n="actorOwner">Admin (Instant Confirm)</option>
+              <option value="collector_sami" data-i18n="actorSami">Maker: Sami (Pending)</option>
+              <option value="collector_noor" data-i18n="actorNoor">Collector: Noor (Pending)</option>
+              <option value="customer_self" data-i18n="actorCustomer">Customer Notice (Pending)</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="txMethodLabel" class="block text-xs font-bold text-slate-700 mb-1">Payment Method</label>
+            <select id="txMethodSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Cash" data-i18n="methodCash">Cash</option>
+              <option value="Bank Transfer" data-i18n="methodBank">Bank Transfer</option>
+              <option value="E-Wallet" data-i18n="methodWallet">E-Wallet</option>
+              <option value="Credit / Invoice" data-i18n="methodInvoice">Credit / Invoice</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label data-i18n="txNoteLabel" class="block text-xs font-bold text-slate-700 mb-1">Note / Reference</label>
+          <input type="text" id="txNoteInput" data-i18n-placeholder="txNotePh" placeholder="Invoice details or payment note" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeTxModal()" data-i18n="cancelBtn" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" data-i18n="saveEntryBtn" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-sm">Save Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: REJECT FRAUD / REASON ================= -->
+  <div id="rejectModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-rose-200">
+      <h3 data-i18n="rejectModalTitle" class="text-lg font-extrabold text-rose-700 mb-1">Reject Payment Claim & Log Reason</h3>
+      <p data-i18n="rejectModalDesc" class="text-xs text-slate-600 mb-3">The confirmed balance remains untouched and this rejection is permanently logged.</p>
+
+      <input type="hidden" id="rejectTxIdInput" />
+      <div class="space-y-2 mb-3">
+        <button type="button" onclick="setRejectReason(getT('rejectPreset1'))" data-i18n="rejectPreset1Btn" class="w-full text-start px-3.5 py-2 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs font-bold text-slate-800 transition">
+          • No funds actually received — unverified claim
+        </button>
+        <button type="button" onclick="setRejectReason(getT('rejectPreset2'))" data-i18n="rejectPreset2Btn" class="w-full text-start px-3.5 py-2 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs font-bold text-slate-800 transition">
+          • Duplicate payment notice for same installment
+        </button>
+      </div>
+
+      <input type="text" id="rejectReasonInput" data-i18n-placeholder="rejectReasonPh" placeholder="Reason for rejection..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeRejectModal()" data-i18n="cancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+        <button type="button" onclick="confirmRejectTransaction()" data-i18n="confirmRejectBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold">Confirm Rejection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: NEW ACCOUNT / CUSTOMER ================= -->
+  <div id="newCustomerModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200">
+      <h3 data-i18n="newCustTitle" class="text-lg font-extrabold text-slate-900 mb-4">Add New Account</h3>
+      <form onsubmit="submitNewCustomer(event)" class="space-y-3">
+        <div>
+          <label data-i18n="newCustNameLabel" class="block text-xs font-bold text-slate-700 mb-1">Person / Contact Name</label>
+          <input type="text" id="newCustName" required data-i18n-placeholder="newCustNamePh" placeholder="e.g. Youssef Karim" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label data-i18n="newCustCompanyLabel" class="block text-xs font-bold text-slate-700 mb-1">Company / Shop Name</label>
+          <input type="text" id="newCustCompany" data-i18n-placeholder="newCustCompanyPh" placeholder="e.g. Al-Amal Markets" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label data-i18n="newCustPhoneLabel" class="block text-xs font-bold text-slate-700 mb-1">Phone Number</label>
+          <input type="text" id="newCustPhone" placeholder="+964 750 000 0000" dir="ltr" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label data-i18n="newCustNoteLabel" class="block text-xs font-bold text-slate-700 mb-1">Note</label>
+          <input type="text" id="newCustNote" data-i18n-placeholder="newCustNotePh" placeholder="Account notes" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeNewCustomerModal()" data-i18n="cancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" data-i18n="addBtn" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: ADD SCHEDULED INSTALLMENT ================= -->
+  <div id="scheduleModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-slate-200">
+      <h3 data-i18n="schedModalTitle" class="text-lg font-extrabold text-slate-900 mb-3">Add Scheduled Installment</h3>
+      <form onsubmit="submitInstallment(event)" class="space-y-3.5">
+        <div>
+          <label data-i18n="schedAmountLabel" class="block text-xs font-bold text-slate-700 mb-1">Installment Amount ($)</label>
+          <input type="number" id="schedAmountInput" min="1" step="0.01" required placeholder="150" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label data-i18n="schedDateLabel" class="block text-xs font-bold text-slate-700 mb-1">Due Date</label>
+          <input type="date" id="schedDateInput" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label data-i18n="schedNoteLabel" class="block text-xs font-bold text-slate-700 mb-1">Description</label>
+          <input type="text" id="schedNoteInput" data-i18n-placeholder="schedNotePh" placeholder="First installment / January payment" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeScheduleModal()" data-i18n="cancelBtn" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+          <button type="submit" data-i18n="saveInstallmentBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">Save Installment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PLAN & SUBSCRIPTION (LAUNCH PRICING + DEVICE QUOTAS) ================= -->
+  <div id="planModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white w-full max-w-4xl rounded-3xl p-5 sm:p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Launch Pricing</span>
+          <h3 data-i18n="planModalTitle" class="text-lg sm:text-xl font-extrabold text-slate-900">LedgerPro Plans by Clients & Devices</h3>
+          <p data-i18n="planModalSub" class="text-xs text-slate-500">Affordable launch pricing with clear phone & computer limits per plan</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-extrabold">
+            <button type="button" onclick="setBillingCycle('monthly')" id="cycleBtn-monthly" data-i18n="cycleMonthly" class="px-3 py-1 rounded-lg transition">Monthly</button>
+            <button type="button" onclick="setBillingCycle('yearly')" id="cycleBtn-yearly" data-i18n="cycleYearly" class="px-3 py-1 rounded-lg transition">Yearly (Save 2 mo)</button>
+          </div>
+          <button type="button" onclick="closePlanModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <div id="planUsageSummaryBar" class="mt-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+      <div id="plansGridContainer" class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: CLOUD & LOST DEVICE RECOVERY ================= -->
+  <div id="cloudModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-3xl p-6 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 data-i18n="cloudModalTitle" class="text-lg font-extrabold text-slate-900">Cloud & Phone/PC Device Control</h3>
+          <p data-i18n="cloudModalSub" class="text-xs text-slate-500">Monitor allowed phones & PCs in your plan and unlink lost devices remotely</p>
+        </div>
+        <button type="button" onclick="closeCloudModal()" class="p-1.5 rounded-xl bg-slate-100 text-slate-600 text-xs font-bold">✕</button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 mb-3 flex items-center justify-between gap-2">
+        <div>
+          <span data-i18n="cloudSyncHeadline" class="text-xs font-extrabold text-emerald-900 block">Cloud Sync Active</span>
+          <span class="text-[11px] text-emerald-700"><span data-i18n="lastSyncLabel">Last sync:</span> <span id="lastSyncTimeText">Now</span></span>
+        </div>
+        <button type="button" onclick="exportBackupJSON()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+          <span>JSON</span>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 mb-4 space-y-2.5">
+        <div class="flex items-center justify-between text-xs font-extrabold flex-wrap gap-1">
+          <span data-i18n="deviceCapacityLabel" class="text-slate-700">Current Plan Device Quota:</span>
+          <span id="modalDeviceQuotaText" class="text-indigo-700"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="simulateLinkDevice('phone')" data-i18n="linkPhoneBtn" class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+            + Link New Phone
+          </button>
+          <button type="button" onclick="simulateLinkDevice('computer')" data-i18n="linkPcBtn" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+            + Link New PC
+          </button>
+        </div>
+      </div>
+
+      <h4 data-i18n="devicesListTitle" class="text-xs font-extrabold text-slate-700 mb-2">Linked Devices (Phones & Computers)</h4>
+      <div id="devicesContainer" class="space-y-2 mb-4"></div>
+
+      <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <span data-i18n="pinSettingLabel" class="text-xs font-bold text-slate-700">App Lock PIN:</span>
+        <div class="flex items-center gap-2">
+          <input type="text" id="newPinInput" maxlength="4" pattern="\d{4}" placeholder="1234" dir="ltr" class="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 text-center font-mono font-bold text-xs" />
+          <button type="button" onclick="updateAppPin()" data-i18n="saveBtn" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">Save</button>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-slate-100 flex justify-between items-center">
+        <button type="button" onclick="resetDemoData()" data-i18n="resetDemoBtn" class="text-xs font-bold text-rose-600 hover:underline">Reset Demo Data</button>
+        <button type="button" onclick="closeCloudModal()" data-i18n="closeBtn" class="px-4 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL: PRINTABLE STATEMENT PREVIEW ================= -->
+  <div id="statementModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div id="statementPrintArea" class="bg-white w-full max-w-2xl rounded-3xl p-6 shadow-2xl border border-slate-200 my-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+        <div>
+          <span class="text-xs font-extrabold text-emerald-700 uppercase">LedgerPro — Statement</span>
+          <h3 id="stmtCustomerHeading" class="text-xl font-extrabold text-slate-900"></h3>
+          <p id="stmtMetaLine" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="flex gap-2 no-print">
+          <button type="button" onclick="window.print()" data-i18n="printPdfBtn" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">Print / PDF</button>
+          <button type="button" onclick="exportStatementCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">CSV</button>
+          <button type="button" onclick="closeStatementModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">✕</button>
+        </div>
+      </div>
+
+      <div id="stmtSummaryBox" class="grid grid-cols-3 gap-3 my-4 text-center"></div>
+      <div id="stmtRowsContainer" class="space-y-2 max-h-80 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ================= APPLICATION JAVASCRIPT ================= -->
+  <script>
+    // ---------------------------------------------------------
+    // 1. MULTI-LANGUAGE DICTIONARY (ENGLISH BASELINE + 10 LANGUAGES)
+    // ---------------------------------------------------------
+    const LANGUAGES = [
+      { code: 'en', label: 'English', dir: 'ltr' },
+      { code: 'ar', label: 'العربية', dir: 'rtl' },
+      { code: 'tr', label: 'Türkçe', dir: 'ltr' },
+      { code: 'ku', label: 'کوردی (سۆرانی)', dir: 'rtl' },
+      { code: 'fa', label: 'فارسی', dir: 'rtl' },
+      { code: 'fr', label: 'Français', dir: 'ltr' },
+      { code: 'de', label: 'Deutsch', dir: 'ltr' },
+      { code: 'es', label: 'Español', dir: 'ltr' },
+      { code: 'ru', label: 'Русский', dir: 'ltr' },
+      { code: 'ur', label: 'اردو', dir: 'rtl' }
+    ];
+
+    const BASE_EN = {
+      veilTitle: 'LedgerPro — Active Privacy Shield',
+      veilSubtitle: 'Sensitive financial records are masked while switching windows',
+      lockTitle: 'App Locked',
+      lockSubtitle: 'Enter your 4-digit PIN to unlock LedgerPro records',
+      pinHintLabel: 'Default PIN:',
+      onboardSubtitle: 'Create a new account or start quick workspace',
+      onboardSkipBtn: 'Skip / Preview',
+      onboardTypeLabel: 'Account Type',
+      onboardIndTitle: 'Individual / Personal',
+      onboardIndSub: 'Free up to 3 active debts',
+      onboardCompTitle: 'Company / Business',
+      onboardCompSub: 'Monthly/Yearly plans + team devices',
+      onboardNameLabel: 'Full Name',
+      onboardNamePh: 'e.g. Ali Hussein',
+      onboardCompanyLabel: 'Company / Shop Name',
+      onboardCompanyPh: 'e.g. Tigris Trading Co.',
+      onboardContactLabel: 'Registration Method',
+      methodPhone: 'Phone Number',
+      methodEmail: 'Email',
+      onboardSubmitBtn: 'Save & Start LedgerPro',
+      tagline: 'Debt Ledger, Field Collection & Fraud Protection',
+      cloudBtn: 'Cloud',
+      regBtn: 'Register',
+      lockBtn: 'Lock',
+      online: 'Cloud Connected',
+      offline: 'Offline Mode',
+      offlineBanner: 'Offline mode active — entries are saved locally and sync automatically when online.',
+      roleSwitchTitle: 'Operating Role & Permissions',
+      roles: {
+        owner: { label: 'Company Admin', desc: 'Full visibility: approve/reject payments, track collectors, and manage phones & computers.' },
+        collector: { label: 'Collector / Maker', desc: 'Field mode: check customer balances and submit payment notices for verification.' },
+        individual: { label: 'Individual', desc: 'Personal mode: up to 3 active debts free with non-intrusive ads.' }
+      },
+      kpiConfirmed: 'Confirmed Debts',
+      kpiConfirmedSub: 'Verified & officially approved',
+      kpiPending: 'Pending Confirmation',
+      kpiPendingSub: 'Not deducted until verified',
+      kpiRejected: 'Rejected / Protected',
+      kpiRejectedSub: 'Blocked unverified claims',
+      kpiQuotaFree: 'Active Debts (Free)',
+      kpiQuotaCompany: 'Plan Client Capacity',
+      phoneUnit: 'phone',
+      pcUnit: 'PC',
+      freeBadge: 'Free (3 Debts)',
+      freePlanPill: 'Free (3 debts • 1 phone)',
+      adBadge: 'Sponsored',
+      adHeadline: 'Own a shop or company? Remove ads and link your team.',
+      adSub: 'Start with Starter Plan at $9/mo (up to 50 clients + 2 phones + 1 PC).',
+      adCta: 'Explore Plans',
+      companyPanelTitle: 'Company Admin Panel — Collectors, Devices & Cloud',
+      companyPanelSub: 'Track collector receipts, unlink lost devices remotely, and export backups',
+      btnPrintStatement: 'Statement / Print',
+      btnExportCSV: 'Export CSV',
+      collectorsTitle: 'Collectors / Makers Receipts (Confirmed)',
+      companySecurityTitle: 'Linked Devices & Company Cloud',
+      companySecurityDesc: 'Your plan controls allowed phones and PCs, and lets you unlink lost devices remotely.',
+      manageDevicesBtn: 'Manage Phones & PCs',
+      backupNowBtn: 'Instant JSON Backup',
+      planModalTitle: 'LedgerPro Plans by Clients & Devices',
+      planModalSub: 'Affordable launch pricing with clear phone & computer limits per plan',
+      cycleMonthly: 'Monthly',
+      cycleYearly: 'Yearly (Save 2 mo)',
+      activePlanLabel: 'Active Plan:',
+      clientsDebtsLabel: 'Clients/Debts:',
+      currentPlanBtn: 'Current Plan',
+      selectPlanBtn: 'Select Plan',
+      unlimitedClients: 'Unlimited clients',
+      upTo3Debts: 'Up to 3 active debts only',
+      upToClients: 'Up to {n} clients',
+      devicesLabel: 'Devices:',
+      unlimitedPhones: 'Unlimited phones',
+      unlimitedPcs: 'Unlimited PCs',
+      planAdsNote: 'Includes non-intrusive ads on Free plan',
+      planNoAdsNote: 'Ad-free + Cloud Sync',
+      accountsListTitle: 'Accounts',
+      addCustomerBtn: '+ New Account',
+      searchPlaceholder: 'Search by name, phone, or company...',
+      matchedBy: { name: 'Matched: Name', company: 'Matched: Company', phone: 'Matched: Phone' },
+      activeConfirmedLabel: 'Confirmed Balance',
+      activePendingLabel: 'Pending',
+      fraudAlertTitle: 'Pending Payment Notice Awaiting Verification',
+      fraudAlertBody: 'This amount is NOT deducted from the confirmed balance until you verify receipt.',
+      radarTitle: 'Repeat-Claim Fraud Radar',
+      radarBody: 'Warning: A new payment claim was submitted after a previously rejected claim on this account.',
+      btnAddDebt: 'Add Debt',
+      btnAddPayment: 'Payment Notice',
+      btnSimulateFraud: 'Simulate Claim ($100)',
+      btnAccountStatement: 'Statement',
+      scheduleTitle: 'Scheduled Repayment Plan & Due Alerts',
+      scheduleSub: 'Organize installment dates and payment milestones for this account',
+      addInstallmentBtn: '+ Add Installment',
+      paidBadge: 'Paid',
+      dueBadge: 'Scheduled',
+      markPaidBtn: 'Mark Paid',
+      ledgerTitle: 'Full Chronological Activity & Audit Log',
+      ledgerSubtitle: 'Every entry is timestamped with reference code, actor, and verification status',
+      filters: { all: 'All', pending: 'Pending', confirmed: 'Confirmed', rejected: 'Rejected' },
+      approveBtn: 'Approve Receipt',
+      rejectBtn: 'Reject Claim',
+      typeLabel: { debt: 'Debt Recorded', payment: 'Payment Notice' },
+      statusBadge: { confirmed: 'Confirmed', pending: 'Pending Verification', rejected: 'Rejected' },
+      txModalTitle: 'Record New Entry',
+      txAmountLabel: 'Amount ($)',
+      txCollectorLabel: 'Actor / Collector',
+      actorOwner: 'Admin (Instant Confirm)',
+      actorSami: 'Maker: Sami (Pending)',
+      actorNoor: 'Collector: Noor (Pending)',
+      actorCustomer: 'Customer Notice (Pending)',
+      txMethodLabel: 'Payment Method',
+      methodCash: 'Cash',
+      methodBank: 'Bank Transfer',
+      methodWallet: 'E-Wallet',
+      methodInvoice: 'Credit / Invoice',
+      txNoteLabel: 'Note / Reference',
+      txNotePh: 'Invoice details or payment note',
+      cancelBtn: 'Cancel',
+      saveEntryBtn: 'Save Entry',
+      rejectModalTitle: 'Reject Payment Claim & Log Reason',
+      rejectModalDesc: 'The confirmed balance remains untouched and this rejection is permanently logged.',
+      rejectPreset1: 'No funds actually received — unverified claim',
+      rejectPreset1Btn: '• No funds actually received — unverified claim',
+      rejectPreset2: 'Duplicate payment notice for same installment',
+      rejectPreset2Btn: '• Duplicate payment notice for same installment',
+      rejectReasonPh: 'Reason for rejection...',
+      confirmRejectBtn: 'Confirm Rejection',
+      newCustTitle: 'Add New Account',
+      newCustNameLabel: 'Person / Contact Name',
+      newCustNamePh: 'e.g. Youssef Karim',
+      newCustCompanyLabel: 'Company / Shop Name',
+      newCustCompanyPh: 'e.g. Al-Amal Markets',
+      newCustPhoneLabel: 'Phone Number',
+      newCustNoteLabel: 'Note',
+      newCustNotePh: 'Account notes',
+      addBtn: 'Add',
+      schedModalTitle: 'Add Scheduled Installment',
+      schedAmountLabel: 'Installment Amount ($)',
+      schedDateLabel: 'Due Date',
+      schedNoteLabel: 'Description',
+      schedNotePh: 'First installment / January payment',
+      saveInstallmentBtn: 'Save Installment',
+      cloudModalTitle: 'Cloud & Phone/PC Device Control',
+      cloudModalSub: 'Monitor allowed phones & PCs in your plan and unlink lost devices remotely',
+      cloudSyncHeadline: 'Cloud Sync Active',
+      lastSyncLabel: 'Last sync:',
+      deviceCapacityLabel: 'Current Plan Device Quota:',
+      linkPhoneBtn: '+ Link New Phone',
+      linkPcBtn: '+ Link New PC',
+      devicesListTitle: 'Linked Devices (Phones & Computers)',
+      deviceActive: 'Active',
+      deviceRevoked: 'Unlinked Remotely',
+      unlinkBtn: 'Unlink Device',
+      relinkBtn: 'Relink',
+      pinSettingLabel: 'App Lock PIN:',
+      saveBtn: 'Save',
+      resetDemoBtn: 'Reset Demo Data',
+      closeBtn: 'Close',
+      printPdfBtn: 'Print / PDF',
+      stmtConfirmed: 'Confirmed',
+      stmtPending: 'Pending',
+      stmtRejected: 'Rejected',
+      planNames: {
+        free: 'Free Individual',
+        starter: 'Starter Company',
+        growth: 'Growth Company',
+        scale: 'Scale Company',
+        enterprise: 'Enterprise Unlimited'
+      }
+    };
+
+    const I18N = {
+      en: BASE_EN,
+      ar: {
+        veilTitle: 'LedgerPro — حماية الخصوصية النشطة',
+        veilSubtitle: 'تم إخفاء البيانات المالية مؤقتاً أثناء تبديل النوافذ',
+        lockTitle: 'التطبيق مقفل',
+        lockSubtitle: 'أدخل رمز المرور (PIN) المكون من 4 أرقام لفتح سجلات LedgerPro',
+        pinHintLabel: 'الرمز الافتراضي:',
+        onboardSubtitle: 'تسجيل حساب جديد أو بدء العمل السريع',
+        onboardSkipBtn: 'تخطي / معاينة',
+        onboardTypeLabel: 'نوع الحساب',
+        onboardIndTitle: 'فرد / حساب شخصي',
+        onboardIndSub: 'مجاني حتى 3 ذمم ديون نشطة',
+        onboardCompTitle: 'شركة / نشاط تجاري',
+        onboardCompSub: 'باقات شهرية/سنوية + ربط أجهزة الفريق',
+        onboardNameLabel: 'الاسم الكامل',
+        onboardNamePh: 'مثال: علي حسين',
+        onboardCompanyLabel: 'اسم الشركة / النشاط',
+        onboardCompanyPh: 'مثال: شركة دجلة للتجارة',
+        onboardContactLabel: 'وسيلة التسجيل',
+        methodPhone: 'رقم الهاتف',
+        methodEmail: 'البريد الإلكتروني',
+        onboardSubmitBtn: 'حفظ وبدء استخدام LedgerPro',
+        tagline: 'إدارة الذمم والتحصيل وحفظ الحقوق',
+        cloudBtn: 'السحابة',
+        regBtn: 'التسجيل',
+        lockBtn: 'قفل',
+        online: 'متصل بالسحابة',
+        offline: 'وضع بدون إنترنت',
+        offlineBanner: 'أنت تعمل الآن بدون إنترنت — يتم حفظ جميع الحركات محلياً ومزامنتها تلقائياً عند عودة الاتصال.',
+        roleSwitchTitle: 'وضع التشغيل والصلاحيات',
+        roles: {
+          owner: { label: 'مدير شركة', desc: 'صلاحية كاملة: اعتماد أو رفض الدفعات، متابعة تحصيل الصنّاع، وإدارة الهواتف وأجهزة الكمبيوتر.' },
+          collector: { label: 'الصانع / المحصّل', desc: 'واجهة ميدانية خفيفة: فحص رصيد الزبون وتسجيل إشعار التحصيل بانتظار اعتماد الإدارة.' },
+          individual: { label: 'فرد', desc: 'حساب شخصي: حتى 3 ذمم ديون مجاناً مع إعلانات تجارية غير مزعجة.' }
+        },
+        kpiConfirmed: 'الديون المؤكدة',
+        kpiConfirmedSub: 'رصيد معتمد وموثق فعلياً',
+        kpiPending: 'بانتظار التأكيد',
+        kpiPendingSub: 'لا يُخصم من الرصيد إلا بعد الاعتماد',
+        kpiRejected: 'مرفوضة / محمية',
+        kpiRejectedSub: 'محاولات لم يتم تأكيد استلامها',
+        kpiQuotaFree: 'الذمم النشطة (مجاني)',
+        kpiQuotaCompany: 'سعة العملاء في الباقة',
+        phoneUnit: 'هاتف',
+        pcUnit: 'كمبيوتر',
+        freeBadge: 'فرد مجاني (3 ذمم)',
+        freePlanPill: 'مجاني (3 ذمم + 1 هاتف)',
+        adBadge: 'إعلان تجاري',
+        adHeadline: 'هل لديك محل أو شركة وتريد إزالة الإعلانات وربط فريقك؟',
+        adSub: 'ابدأ بباقة الشركات الافتتاحية من $9/شهر (حتى 50 عميل + 2 هاتف + 1 كمبيوتر).',
+        adCta: 'استكشف الباقات',
+        companyPanelTitle: 'لوحة إدارة الشركة — المحصّلون والأجهزة والسحابة',
+        companyPanelSub: 'متابعة تحصيل الصنّاع، فصل الأجهزة المفقودة عن بُعد، واستعادة السجلات',
+        btnPrintStatement: 'كشف حساب / طباعة',
+        btnExportCSV: 'تصدير CSV',
+        collectorsTitle: 'تحصيل الصنّاع / المحصّلين (المعتمد)',
+        companySecurityTitle: 'الأجهزة المرتبطة وسحابة الشركة',
+        companySecurityDesc: 'تتحكم الباقة في عدد الهواتف وأجهزة الكمبيوتر المسموحة، ويمكنك فصل أي جهاز مفقود عن بُعد فوراً.',
+        manageDevicesBtn: 'إدارة الهواتف والكمبيوتر',
+        backupNowBtn: 'نسخة احتياطية فورية',
+        planModalTitle: 'باقات LedgerPro حسب العملاء والأجهزة',
+        planModalSub: 'أسعار افتتاحية ميسّرة لتحقيق الانتشار السريع مع تحديد عدد الهواتف والكمبيوتر لكل باقة',
+        cycleMonthly: 'شهري',
+        cycleYearly: 'سنوي (وفر شهرين)',
+        activePlanLabel: 'الباقة النشطة:',
+        clientsDebtsLabel: 'العملاء/الذمم:',
+        currentPlanBtn: 'الباقة الحالية',
+        selectPlanBtn: 'اختيار هذه الباقة',
+        unlimitedClients: 'عدد عملاء غير محدود',
+        upTo3Debts: 'حتى 3 ذمم ديون فقط',
+        upToClients: 'حتى {n} عميل',
+        devicesLabel: 'الأجهزة:',
+        unlimitedPhones: 'هواتف غير محدودة',
+        unlimitedPcs: 'كمبيوتر غير محدود',
+        planAdsNote: 'تتضمن إعلانات تجارية على الخطة المجانية',
+        planNoAdsNote: 'بدون إعلانات + مزامنة سحابية',
+        accountsListTitle: 'الحسابات',
+        addCustomerBtn: '+ حساب جديد',
+        searchPlaceholder: 'ابحث بالاسم أو رقم الهاتف أو اسم الشركة...',
+        matchedBy: { name: 'مطابقة: الاسم', company: 'مطابقة: الشركة', phone: 'مطابقة: الهاتف' },
+        activeConfirmedLabel: 'الرصيد المؤكد',
+        activePendingLabel: 'معلّق',
+        fraudAlertTitle: 'يوجد إشعار دفعة بانتظار التأكيد',
+        fraudAlertBody: 'هذا المبلغ معلّق ولم يُخصم من الرصيد المؤكد بعد. لا تعتمد الدفعة إلا بعد التحقق الفعلي من الاستلام.',
+        radarTitle: 'رادار مكافحة التكرار والاحتيال',
+        radarBody: 'تنبيه أمان: تم إرسال طلب دفع جديد لهذا الحساب بعد رفض طلب سابق. يرجى التدقيق قبل الاعتماد.',
+        btnAddDebt: 'تسجيل دين',
+        btnAddPayment: 'إشعار دفعة',
+        btnSimulateFraud: 'محاكاة طلب ($100)',
+        btnAccountStatement: 'كشف حساب',
+        scheduleTitle: 'خطط السداد المجدولة وتنبيهات الاستحقاق',
+        scheduleSub: 'تنظيم الدفعات وتواريخ الاستحقاق للحساب المحدد',
+        addInstallmentBtn: '+ إضافة قسط مجدول',
+        paidBadge: 'مسدّد',
+        dueBadge: 'مجدول',
+        markPaidBtn: 'تم السداد',
+        ledgerTitle: 'سجل الحركة الكامل مع الوقت والتاريخ',
+        ledgerSubtitle: 'يُظهر كل حركة برمز مرجعي فريد، اسم المنفّذ، وسيلة الدفع، وحالة الاعتماد أو الرفض',
+        filters: { all: 'الكل', pending: 'المعلّقة', confirmed: 'المؤكدة', rejected: 'المرفوضة' },
+        approveBtn: 'اعتماد الاستلام',
+        rejectBtn: 'رفض الادعاء',
+        typeLabel: { debt: 'تسجيل دين', payment: 'إشعار دفعة' },
+        statusBadge: { confirmed: 'مؤكّد', pending: 'بانتظار التأكيد', rejected: 'مرفوض' },
+        txModalTitle: 'تسجيل حركة جديدة',
+        txAmountLabel: 'المبلغ ($)',
+        txCollectorLabel: 'المنفّذ / الصانع',
+        actorOwner: 'الإدارة (مؤكّد فوري)',
+        actorSami: 'الصانع: سامي (بانتظار التأكيد)',
+        actorNoor: 'المحصّل: نور (بانتظار التأكيد)',
+        actorCustomer: 'الزبون (بانتظار التأكيد)',
+        txMethodLabel: 'وسيلة الدفع',
+        methodCash: 'نقداً (Cash)',
+        methodBank: 'تحويل مصرفي',
+        methodWallet: 'محفظة إلكترونية',
+        methodInvoice: 'آجل / فاتورة',
+        txNoteLabel: 'ملاحظة / تفاصيل',
+        txNotePh: 'تفاصيل العملية أو رقم الفاتورة',
+        cancelBtn: 'إلغاء',
+        saveEntryBtn: 'حفظ الحركة',
+        rejectModalTitle: 'رفض إشعار الدفع وتوثيق السبب',
+        rejectModalDesc: 'لن يُخصم المبلغ من الرصيد المؤكد وسيبقى موثقاً في سجل التدقيق.',
+        rejectPreset1: 'لم يتم استلام أي مبلغ فعلي — ادعاء غير مؤكد',
+        rejectPreset1Btn: '• لم يتم استلام أي مبلغ فعلي — ادعاء غير مؤكد',
+        rejectPreset2: 'محاولة مكررة لنفس الدفعة',
+        rejectPreset2Btn: '• محاولة مكررة لنفس الدفعة',
+        rejectReasonPh: 'سبب الرفض...',
+        confirmRejectBtn: 'تأكيد الرفض',
+        newCustTitle: 'إضافة حساب جديد',
+        newCustNameLabel: 'اسم الشخص أو المسؤول',
+        newCustNamePh: 'مثال: يوسف كريم',
+        newCustCompanyLabel: 'اسم الشركة / المحل',
+        newCustCompanyPh: 'مثال: أسواق الأمل',
+        newCustPhoneLabel: 'رقم الهاتف',
+        newCustNoteLabel: 'ملاحظة',
+        newCustNotePh: 'تفاصيل الحساب',
+        addBtn: 'إضافة',
+        schedModalTitle: 'إضافة قسط سداد مجدول',
+        schedAmountLabel: 'قيمة القسط ($)',
+        schedDateLabel: 'تاريخ الاستحقاق',
+        schedNoteLabel: 'وصف الدفعة',
+        schedNotePh: 'الدفعة الأولى / قسط شهر يناير',
+        saveInstallmentBtn: 'حفظ القسط',
+        cloudModalTitle: 'السحابة وإدارة الهواتف والكمبيوتر',
+        cloudModalSub: 'مراقبة سقف الأجهزة المسموحة في باقتك وفصل الأجهزة المفقودة عن بُعد',
+        cloudSyncHeadline: 'المزامنة السحابية نشطة',
+        lastSyncLabel: 'آخر مزامنة:',
+        deviceCapacityLabel: 'سعة الأجهزة في الباقة الحالية:',
+        linkPhoneBtn: '+ ربط هاتف جديد',
+        linkPcBtn: '+ ربط كمبيوتر جديد',
+        devicesListTitle: 'الأجهزة المرتبطة (هواتف وكمبيوتر)',
+        deviceActive: 'نشط',
+        deviceRevoked: 'مفصول عن بُعد',
+        unlinkBtn: 'فصل الجهاز',
+        relinkBtn: 'إعادة ربط',
+        pinSettingLabel: 'رمز القفل (PIN):',
+        saveBtn: 'حفظ',
+        resetDemoBtn: 'إعادة ضبط البيانات التجريبية',
+        closeBtn: 'إغلاق',
+        printPdfBtn: 'طباعة / PDF',
+        stmtConfirmed: 'المؤكد',
+        stmtPending: 'معلّق',
+        stmtRejected: 'مرفوض',
+        planNames: {
+          free: 'فرد مجاني (مع إعلانات)',
+          starter: 'باقة الانطلاق (Starter)',
+          growth: 'باقة النمو (Growth)',
+          scale: 'باقة التوسع (Scale)',
+          enterprise: 'كبرى الشركات (Unlimited)'
+        }
+      },
+      tr: {
+        ...BASE_EN,
+        veilTitle: 'LedgerPro — Aktif Gizlilik Kalkanı',
+        veilSubtitle: 'Pencere değiştirilirken finansal kayıtlar geçici olarak gizlendi',
+        lockTitle: 'Uygulama Kilitli',
+        lockSubtitle: 'LedgerPro kayıtlarını açmak için 4 haneli PIN kodunu girin',
+        pinHintLabel: 'Varsayılan PIN:',
+        onboardSubtitle: 'Yeni hesap oluşturun veya hızlı çalışma alanı başlatın',
+        onboardSkipBtn: 'Atla / Önizle',
+        onboardTypeLabel: 'Hesap Türü',
+        onboardIndTitle: 'Bireysel / Kişisel',
+        onboardIndSub: '3 aktif borca kadar ücretsiz',
+        onboardCompTitle: 'Şirket / Ticari',
+        onboardCompSub: 'Aylık/Yıllık paketler + ekip cihazları',
+        onboardNameLabel: 'Ad Soyad',
+        onboardCompanyLabel: 'Şirket / Mağaza Adı',
+        onboardContactLabel: 'Kayıt Yöntemi',
+        methodPhone: 'Telefon Numarası',
+        methodEmail: 'E-posta',
+        onboardSubmitBtn: 'Kaydet ve LedgerPro’yu Başlat',
+        tagline: 'Borç Takibi, Tahsilat ve Dolandırıcılık Koruması',
+        cloudBtn: 'Bulut',
+        regBtn: 'Kayıt',
+        lockBtn: 'Kilitle',
+        online: 'Çevrimiçi',
+        offline: 'Çevrimdışı Mod',
+        offlineBanner: 'Çevrimdışı çalışıyorsunuz — işlemler yerel olarak kaydedilir ve bağlantı gelince eşitlenir.',
+        roleSwitchTitle: 'Çalışma Modu ve Yetkiler',
+        roles: {
+          owner: { label: 'Şirket Yöneticisi', desc: 'Tam yetki: ödemeleri onayla/reddet, tahsildarları izle ve telefon/bilgisayar cihazlarını yönet.' },
+          collector: { label: 'Tahsildar / Usta', desc: 'Saha modu: müşteri bakiyesini kontrol et ve onay bekleyen tahsilat bildirimi gönder.' },
+          individual: { label: 'Bireysel', desc: 'Kişisel mod: 3 aktif borca kadar ücretsiz ve reklamsız yükseltme seçeneği.' }
+        },
+        kpiConfirmed: 'Onaylı Borçlar',
+        kpiConfirmedSub: 'Resmi olarak doğrulandı',
+        kpiPending: 'Onay Bekleyen',
+        kpiPendingSub: 'Onaylanmadan bakiyeden düşülmez',
+        kpiRejected: 'Reddedilen / Korunan',
+        kpiRejectedSub: 'Doğrulanmamış talepler engellendi',
+        kpiQuotaFree: 'Aktif Borçlar (Ücretsiz)',
+        kpiQuotaCompany: 'Müşteri Kapasitesi',
+        phoneUnit: 'telefon',
+        pcUnit: 'bilgisayar',
+        freeBadge: 'Ücretsiz (3 Borç)',
+        freePlanPill: 'Ücretsiz (3 borç • 1 telefon)',
+        adBadge: 'Sponsorlu',
+        adHeadline: 'Şirketiniz mi var? Reklamları kaldırın ve ekibinizi bağlayın.',
+        adSub: 'Başlangıç Paketi ile $9/ay (50 müşteriye kadar + 2 telefon + 1 PC).',
+        adCta: 'Paketleri İncele',
+        companyPanelTitle: 'Şirket Yönetim Paneli — Tahsildarlar ve Cihazlar',
+        companyPanelSub: 'Tahsilatları izleyin, kayıp cihazları uzaktan ayırın ve yedek alın',
+        btnPrintStatement: 'Hesap Özeti / Yazdır',
+        btnExportCSV: 'CSV Dışa Aktar',
+        collectorsTitle: 'Tahsildar Tahsilatları (Onaylı)',
+        companySecurityTitle: 'Bağlı Cihazlar ve Şirket Bulutu',
+        companySecurityDesc: 'Paketiniz izin verilen telefon ve bilgisayar sayısını kontrol eder.',
+        manageDevicesBtn: 'Telefon ve PC Yönetimi',
+        backupNowBtn: 'Anında Yedekle',
+        planModalTitle: 'Müşteri ve Cihaz Sayısına Göre Paketler',
+        planModalSub: 'Hızlı yaygınlaşma için uygun başlangıç fiyatları',
+        cycleMonthly: 'Aylık',
+        cycleYearly: 'Yıllık (2 ay tasarruf)',
+        activePlanLabel: 'Aktif Paket:',
+        clientsDebtsLabel: 'Müşteri/Borç:',
+        currentPlanBtn: 'Mevcut Paket',
+        selectPlanBtn: 'Paketi Seç',
+        unlimitedClients: 'Sınırsız müşteri',
+        upTo3Debts: 'En fazla 3 aktif borç',
+        upToClients: '{n} müşteriye kadar',
+        devicesLabel: 'Cihazlar:',
+        unlimitedPhones: 'Sınırsız telefon',
+        unlimitedPcs: 'Sınırsız bilgisayar',
+        planAdsNote: 'Ücretsiz planda reklam içerir',
+        planNoAdsNote: 'Reklamsız + Bulut Senkronizasyonu',
+        accountsListTitle: 'Hesaplar',
+        addCustomerBtn: '+ Yeni Hesap',
+        searchPlaceholder: 'İsim, telefon veya şirket adı ile ara...',
+        activeConfirmedLabel: 'Onaylı Bakiye',
+        activePendingLabel: 'Bekleyen',
+        btnAddDebt: 'Borç Ekle',
+        btnAddPayment: 'Ödeme Bildirimi',
+        btnSimulateFraud: 'Talep Simüle Et ($100)',
+        btnAccountStatement: 'Hesap Özeti',
+        scheduleTitle: 'Planlı Ödeme Takvimi',
+        addInstallmentBtn: '+ Taksit Ekle',
+        paidBadge: 'Ödendi',
+        dueBadge: 'Planlı',
+        markPaidBtn: 'Ödendi İşaretle',
+        ledgerTitle: 'Tam Tarih ve Saatli Hareket Kaydı',
+        filters: { all: 'Tümü', pending: 'Bekleyen', confirmed: 'Onaylı', rejected: 'Reddedilen' },
+        approveBtn: 'Onayla',
+        rejectBtn: 'Reddet',
+        cancelBtn: 'İptal',
+        saveEntryBtn: 'Kaydet',
+        addBtn: 'Ekle',
+        saveBtn: 'Kaydet',
+        closeBtn: 'Kapat',
+        printPdfBtn: 'Yazdır / PDF',
+        planNames: {
+          free: 'Bireysel Ücretsiz',
+          starter: 'Başlangıç Paketi (Starter)',
+          growth: 'Büyüme Paketi (Growth)',
+          scale: 'Ölçek Paketi (Scale)',
+          enterprise: 'Büyük Şirketler (Unlimited)'
+        }
+      },
+      ku: {
+        ...BASE_EN,
+        veilTitle: 'LedgerPro — پاراستنی تایبەتمەندی چالاک',
+        veilSubtitle: 'تۆمارە داراییە هەستیارەکان لە کاتی گۆڕینی پەنجەرە دەشاردرێنەوە',
+        lockTitle: 'بەرنامە قفڵکراوە',
+        lockSubtitle: 'کۆدی نهێنی ٤ ژمارەیی بنووسە بۆ کردنەوەی تۆمارەکان',
+        pinHintLabel: 'کۆدی بنەڕەتی:',
+        onboardSubtitle: 'تۆمارکردنی هەژماری نوێ یان دەستپێکردنی خێرا',
+        onboardSkipBtn: 'تێپەڕاندن',
+        onboardTypeLabel: 'جۆری هەژمار',
+        onboardIndTitle: 'تاکەکەس / کەسی',
+        onboardIndSub: 'بەخۆڕایی تا ٣ قەرزی چالاک',
+        onboardCompTitle: 'کۆمپانیا / بازرگانی',
+        onboardCompSub: 'پاکێجی مانگانە/ساڵانە + ئامێرەکانی تیم',
+        onboardNameLabel: 'ناوی تەواو',
+        onboardCompanyLabel: 'ناوی کۆمپانیا',
+        methodPhone: 'ژمارەی مۆبایل',
+        methodEmail: 'ئیمەیڵ',
+        onboardSubmitBtn: 'پاشەکەوتکردن و دەستپێکردن',
+        tagline: 'بەڕێوەبردنی قەرز و کۆکردنەوەی پارە و پاراستنی ماف',
+        cloudBtn: 'هەور',
+        regBtn: 'تۆمارکردن',
+        lockBtn: 'قفڵکردن',
+        online: 'پەیوەستە بە هەورەوە',
+        offline: 'بێ ئینتەرنێت',
+        roleSwitchTitle: 'شێوازی کارکردن و دەسەڵاتەکان',
+        roles: {
+          owner: { label: 'بەڕێوەبەری کۆمپانیا', desc: 'دەسەڵاتی تەواو: پەسەندکردن یان ڕەتکردنەوەی پارەدان و بەڕێوەبردنی مۆبایل و کۆمپیوتەرەکان.' },
+          collector: { label: 'وەستای کۆکەرەوە', desc: 'ڕووکاری مەیدانی: پشکنینی باڵانسی کڕیار و ناردنی ئاگادارکردنەوەی پارەدان.' },
+          individual: { label: 'تاکەکەس', desc: 'هەژماری کەسی: تا ٣ قەرز بەخۆڕایی لەگەڵ ڕیکلامی بازرگانی.' }
+        },
+        kpiConfirmed: 'قەرزە پەسەندکراوەکان',
+        kpiConfirmedSub: 'پشتڕاستکراوە و فەرمی',
+        kpiPending: 'چاوەڕوانی پەسەندکردن',
+        kpiPendingSub: 'لە باڵانس کەم ناکرێتەوە تا دڵنیابوونەوە',
+        kpiRejected: 'ڕەتکراوە / پارێزراو',
+        kpiRejectedSub: 'داواکارییە پشتڕاستنەکراوەکان ڕاگیران',
+        kpiQuotaFree: 'قەرزە چالاکەکان (بەخۆڕایی)',
+        kpiQuotaCompany: 'توانای کڕیارانی پاکێج',
+        phoneUnit: 'مۆبایل',
+        pcUnit: 'کۆمپیوتەر',
+        freeBadge: 'بەخۆڕایی (٣ قەرز)',
+        freePlanPill: 'بەخۆڕایی (٣ قەرز • ١ مۆبایل)',
+        adBadge: 'ڕیکلام',
+        adHeadline: 'دوکان یان کۆمپانیایەکەت هەیە؟ ڕیکلام لاببە و تیمەکەت ببەستەوە.',
+        adSub: 'بە پاکێجی دەستپێک لە $9/مانگ دەست پێبکە (تا ٥٠ کڕیار + ٢ مۆبایل + ١ کۆمپیوتەر).',
+        adCta: 'پاکێجەکان ببینە',
+        companyPanelTitle: 'پانێڵی بەڕێوەبەری کۆمپانیا — کۆکەرەوەکان و ئامێرەکان',
+        companyPanelSub: 'چاودێری وەرگرتنەکان، دابڕاندنی ئامێری ونبوو لە دوورەوە، و هەناردەکردنی پاڵپشت',
+        btnPrintStatement: 'کەشفی حیساب / چاپکردن',
+        btnExportCSV: 'هەناردنی CSV',
+        collectorsTitle: 'کۆکردنەوەی کۆکەرەوەکان (پەسەندکراو)',
+        companySecurityTitle: 'ئامێرە بەستراوەکان و هەوری کۆمپانیا',
+        companySecurityDesc: 'پاکێجەکەت ژمارەی مۆبایل و کۆمپیوتەری ڕێگەپێدراو دیاری دەکات.',
+        manageDevicesBtn: 'بەڕێوەبردنی مۆبایل و کۆمپیوتەر',
+        backupNowBtn: 'پاڵپشتی خێرای JSON',
+        accountsListTitle: 'هەژمارەکان',
+        addCustomerBtn: '+ هەژماری نوێ',
+        searchPlaceholder: 'گەڕان بە ناو، ژمارەی مۆبایل، یان ناوی کۆمپانیا...',
+        activeConfirmedLabel: 'باڵانسی پەسەندکراو',
+        activePendingLabel: 'چاوەڕوان',
+        btnAddDebt: 'تۆمارکردنی قەرز',
+        btnAddPayment: 'ئاگادارکردنەوەی پارەدان',
+        btnSimulateFraud: 'تاقیکردنەوەی داوا ($100)',
+        btnAccountStatement: 'کەشفی حیساب',
+        scheduleTitle: 'خشتەی پارەدانی پلاندانراو',
+        addInstallmentBtn: '+ زیادکردنی قیست',
+        paidBadge: 'دراوە',
+        dueBadge: 'پلاندانراو',
+        markPaidBtn: 'دراوە',
+        ledgerTitle: 'تۆماری تەواوی جووڵە بە کات و بەروار',
+        filters: { all: 'هەموو', pending: 'چاوەڕوان', confirmed: 'پەسەندکراو', rejected: 'ڕەتکراوە' },
+        approveBtn: 'پەسەندکردن',
+        rejectBtn: 'ڕەتکردنەوە',
+        cancelBtn: 'هەڵوەشاندنەوە',
+        saveEntryBtn: 'پاشەکەوتکردن',
+        addBtn: 'زیادکردن',
+        saveBtn: 'پاشەکەوتکردن',
+        closeBtn: 'داخستن',
+        printPdfBtn: 'چاپکردن / PDF',
+        planNames: {
+          free: 'تاکەکەس بەخۆڕایی',
+          starter: 'پاکێجی دەستپێک (Starter)',
+          growth: 'پاکێجی گەشەکردن (Growth)',
+          scale: 'پاکێجی فراوانبوون (Scale)',
+          enterprise: 'کۆمپانیا گەورەکان (Unlimited)'
+        }
+      },
+      fa: {
+        ...BASE_EN,
+        tagline: 'مدیریت بدهی، وصول مطالبات و جلوگیری از تقلب',
+        cloudBtn: 'ابری',
+        regBtn: 'ثبت‌نام',
+        lockBtn: 'قفل',
+        online: 'متصل به ابر',
+        offline: 'حالت آفلاین',
+        accountsListTitle: 'حساب‌ها',
+        addCustomerBtn: '+ حساب جدید',
+        searchPlaceholder: 'جستجو با نام، شماره تلفن یا نام شرکت...',
+        approveBtn: 'تأیید دریافت',
+        rejectBtn: 'رد ادعا',
+        cancelBtn: 'لغو',
+        saveEntryBtn: 'ذخیره',
+        closeBtn: 'بستن'
+      },
+      fr: {
+        ...BASE_EN,
+        tagline: 'Gestion des créances, recouvrement et protection anti-fraude',
+        cloudBtn: 'Cloud',
+        regBtn: 'Inscription',
+        lockBtn: 'Verrouiller',
+        online: 'Connecté',
+        offline: 'Hors ligne',
+        accountsListTitle: 'Comptes',
+        addCustomerBtn: '+ Nouveau compte',
+        searchPlaceholder: 'Rechercher par nom, téléphone ou entreprise...',
+        approveBtn: 'Valider',
+        rejectBtn: 'Rejeter',
+        cancelBtn: 'Annuler',
+        saveEntryBtn: 'Enregistrer',
+        closeBtn: 'Fermer'
+      },
+      de: {
+        ...BASE_EN,
+        tagline: 'Forderungsmanagement, Inkasso & Betrugsschutz',
+        cloudBtn: 'Cloud',
+        regBtn: 'Registrieren',
+        lockBtn: 'Sperren',
+        online: 'Verbunden',
+        offline: 'Offline-Modus',
+        accountsListTitle: 'Konten',
+        addCustomerBtn: '+ Neues Konto',
+        searchPlaceholder: 'Nach Name, Telefon oder Firma suchen...',
+        approveBtn: 'Bestätigen',
+        rejectBtn: 'Ablehnen',
+        cancelBtn: 'Abbrechen',
+        saveEntryBtn: 'Speichern',
+        closeBtn: 'Schließen'
+      },
+      es: {
+        ...BASE_EN,
+        tagline: 'Gestión de deudas, cobros y protección contra fraudes',
+        cloudBtn: 'Nube',
+        regBtn: 'Registro',
+        lockBtn: 'Bloquear',
+        online: 'Conectado',
+        offline: 'Sin conexión',
+        accountsListTitle: 'Cuentas',
+        addCustomerBtn: '+ Nueva cuenta',
+        searchPlaceholder: 'Buscar por nombre, teléfono o empresa...',
+        approveBtn: 'Aprobar',
+        rejectBtn: 'Rechazar',
+        cancelBtn: 'Cancelar',
+        saveEntryBtn: 'Guardar',
+        closeBtn: 'Cerrar'
+      },
+      ru: {
+        ...BASE_EN,
+        tagline: 'Учёт долгов, инкассация и защита от мошенничества',
+        cloudBtn: 'Облако',
+        regBtn: 'Регистрация',
+        lockBtn: 'Блок',
+        online: 'В сети',
+        offline: 'Офлайн-режим',
+        accountsListTitle: 'Счета',
+        addCustomerBtn: '+ Новый счёт',
+        searchPlaceholder: 'Поиск по имени, телефону или компании...',
+        approveBtn: 'Подтвердить',
+        rejectBtn: 'Отклонить',
+        cancelBtn: 'Отмена',
+        saveEntryBtn: 'Сохранить',
+        closeBtn: 'Закрыть'
+      },
+      ur: {
+        ...BASE_EN,
+        tagline: 'قرضوں کا انتظام، وصولی اور دھوکہ دہی سے تحفظ',
+        cloudBtn: 'کلاؤڈ',
+        regBtn: 'رجسٹریشن',
+        lockBtn: 'لاک',
+        online: 'آن لائن',
+        offline: 'آف لائن موڈ',
+        accountsListTitle: 'کھاتے',
+        addCustomerBtn: '+ نیا کھاتہ',
+        searchPlaceholder: 'نام، فون نمبر یا کمپنی کے نام سے تلاش کریں...',
+        approveBtn: 'تصدیق کریں',
+        rejectBtn: 'مسترد کریں',
+        cancelBtn: 'منسوخ کریں',
+        saveEntryBtn: 'محفوظ کریں',
+        closeBtn: 'بند کریں'
+      }
+    };
+
+    function getT(key) {
+      const dict = I18N[state.lang] || I18N.en;
+      return dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+    }
+
+    function applyStaticTranslations() {
+      const dict = I18N[state.lang] || I18N.en;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        const val = dict[k] !== undefined ? dict[k] : I18N.en[k];
+        if (typeof val === 'string') el.textContent = val;
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const k = el.getAttribute('data-i18n-placeholder');
+        const val = dict[k] !== undefined ? dict[k] : I18N.en[k];
+        if (typeof val === 'string') el.placeholder = val;
+      });
+    }
+
+    // ---------------------------------------------------------
+    // 2. LAUNCH PRICING PLANS (LOW ENTRY + DEVICE QUOTAS)
+    // ---------------------------------------------------------
+    const PLANS = {
+      free: { id: 'free', monthly: 0, yearly: 0, maxClients: 3, maxPhones: 1, maxComputers: 0, adsEnabled: true },
+      starter: { id: 'starter', monthly: 9, yearly: 90, maxClients: 50, maxPhones: 2, maxComputers: 1, adsEnabled: false },
+      growth: { id: 'growth', monthly: 19, yearly: 190, maxClients: 150, maxPhones: 5, maxComputers: 2, adsEnabled: false },
+      scale: { id: 'scale', monthly: 39, yearly: 390, maxClients: 400, maxPhones: 12, maxComputers: 4, adsEnabled: false },
+      enterprise: { id: 'enterprise', monthly: 99, yearly: 990, maxClients: Infinity, maxPhones: Infinity, maxComputers: Infinity, adsEnabled: false }
+    };
+
+    function getPlanTitle(planId) {
+      const dict = I18N[state.lang] || I18N.en;
+      return (dict.planNames && dict.planNames[planId]) || I18N.en.planNames[planId] || planId;
+    }
+
+    function getCurrentPlan() {
+      return PLANS[state.planId] || PLANS.starter;
+    }
+
+    function getActiveDeviceCounts() {
+      let phones = 0;
+      let computers = 0;
+      state.devices.forEach(d => {
+        if (d.status === 'active') {
+          if (d.deviceType === 'computer') computers++;
+          else phones++;
+        }
+      });
+      return { phones, computers };
+    }
+
+    // ---------------------------------------------------------
+    // 3. STATE & PERSISTENCE (DEFAULT ENGLISH BASELINE)
+    // ---------------------------------------------------------
+    const STORAGE_KEY = 'ledgerpro_full_state_v3';
+
+    function defaultState() {
+      return {
+        lang: 'en',
+        role: 'owner',
+        accountType: 'company',
+        planId: 'starter',
+        billingCycle: 'monthly',
+        onboardCompleted: false,
+        userProfile: {
+          name: 'Tigris Commercial Office',
+          company: 'LedgerPro Business',
+          contactMethod: 'phone',
+          countryCode: 'IQ',
+          dialCode: '+964',
+          contactValue: '+964 750 111 2233'
+        },
+        isOnline: true,
+        privacyMode: false,
+        pinCode: '1234',
+        selectedCustomerId: 'acc_1',
+        txFilter: 'all',
+        lastSync: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        devices: [
+          { id: 'dev_1', deviceType: 'computer', name: 'Main Admin PC (Windows)', area: 'Head Office', status: 'active', lastSeen: 'Now' },
+          { id: 'dev_2', deviceType: 'phone', name: 'Manager Phone (iPhone)', area: 'Management', status: 'active', lastSeen: 'Now' },
+          { id: 'dev_3', deviceType: 'phone', name: 'Collector Sami Phone (Android)', area: 'Central Market', status: 'active', lastSeen: '4m ago' }
+        ],
+        accounts: [
+          {
+            id: 'acc_1',
+            name: 'Ahmed Mahmoud',
+            company: 'Al-Nukhba Wholesale Markets',
+            phone: '+964 750 123 4567',
+            note: 'Wholesale supply account',
+            installments: [
+              { id: 'inst_1', amount: 200, dueDate: '2026-12-15', note: 'Installment #1', paid: false },
+              { id: 'inst_2', amount: 200, dueDate: '2026-12-30', note: 'Installment #2', paid: false }
+            ],
+            transactions: [
+              {
+                id: 'tx_1',
+                refCode: 'LP-1001',
+                type: 'debt',
+                amount: 500,
+                status: 'confirmed',
+                actorId: 'owner',
+                actorLabel: 'Admin',
+                method: 'Credit / Invoice',
+                note: 'Initial goods invoice',
+                timestamp: '2026-12-03 09:30 AM',
+                synced: true,
+                rejectReason: ''
+              },
+              {
+                id: 'tx_2',
+                refCode: 'LP-1002',
+                type: 'payment',
+                amount: 100,
+                status: 'confirmed',
+                actorId: 'collector_sami',
+                actorLabel: 'Maker: Sami',
+                method: 'Cash',
+                note: 'Verified cash collection',
+                timestamp: '2026-12-05 03:15 PM',
+                synced: true,
+                rejectReason: ''
+              },
+              {
+                id: 'tx_3',
+                refCode: 'LP-1003',
+                type: 'payment',
+                amount: 100,
+                status: 'pending',
+                actorId: 'customer_self',
+                actorLabel: 'Customer',
+                method: 'Bank Transfer',
+                note: 'Payment notice awaiting receipt check',
+                timestamp: '2026-12-07 10:10 PM',
+                synced: true,
+                rejectReason: ''
+              }
+            ]
+          },
+          {
+            id: 'acc_2',
+            name: 'Salem Hassan',
+            company: 'Al-Furat Contracting Co.',
+            phone: '+964 770 654 3210',
+            note: 'Construction materials',
+            installments: [
+              { id: 'inst_3', amount: 350, dueDate: '2026-12-20', note: 'Scheduled payment', paid: true }
+            ],
+            transactions: [
+              {
+                id: 'tx_4',
+                refCode: 'LP-1004',
+                type: 'debt',
+                amount: 800,
+                status: 'confirmed',
+                actorId: 'owner',
+                actorLabel: 'Admin',
+                method: 'Credit / Invoice',
+                note: 'Building materials supply',
+                timestamp: '2026-12-02 01:00 PM',
+                synced: true,
+                rejectReason: ''
+              },
+              {
+                id: 'tx_5',
+                refCode: 'LP-1005',
+                type: 'payment',
+                amount: 350,
+                status: 'confirmed',
+                actorId: 'collector_noor',
+                actorLabel: 'Collector: Noor',
+                method: 'Cash',
+                note: 'Confirmed cash handover',
+                timestamp: '2026-12-04 05:45 PM',
+                synced: true,
+                rejectReason: ''
+              }
+            ]
+          }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentPinEntry = '';
+    let onboardTypeSelected = 'company';
+    let onboardMethodSelected = 'phone';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        console.error(e);
+      }
+      return defaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const styles = {
+        info: 'bg-slate-900 text-white border-slate-700',
+        success: 'bg-emerald-700 text-white border-emerald-500',
+        warning: 'bg-amber-400 text-slate-950 border-amber-500',
+        danger: 'bg-rose-700 text-white border-rose-500'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-xl text-xs font-extrabold transition-all duration-300 ${styles[type] || styles.info}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    // ---------------------------------------------------------
+    // 4. METRICS & QUOTA HELPERS
+    // ---------------------------------------------------------
+    function calcAccountMetrics(acc) {
+      let confirmedDebt = 0;
+      let confirmedPayment = 0;
+      let pendingPayment = 0;
+      let rejectedPayment = 0;
+
+      acc.transactions.forEach(tx => {
+        if (tx.type === 'debt' && tx.status === 'confirmed') confirmedDebt += Number(tx.amount);
+        else if (tx.type === 'payment') {
+          if (tx.status === 'confirmed') confirmedPayment += Number(tx.amount);
+          else if (tx.status === 'pending') pendingPayment += Number(tx.amount);
+          else if (tx.status === 'rejected') rejectedPayment += Number(tx.amount);
+        }
+      });
+
+      const confirmedRemaining = Math.max(0, confirmedDebt - confirmedPayment);
+      const hasActiveDebt = confirmedRemaining > 0;
+      const hasRecentRejectedFollowup = acc.transactions.length >= 2 &&
+        acc.transactions[0].type === 'payment' &&
+        acc.transactions[0].status === 'pending' &&
+        acc.transactions.some(t => t.status === 'rejected');
+
+      return {
+        confirmedDebt,
+        confirmedPayment,
+        confirmedRemaining,
+        pendingPayment,
+        rejectedPayment,
+        hasActiveDebt,
+        hasRecentRejectedFollowup
+      };
+    }
+
+    function countActiveDebtsTotal() {
+      return state.accounts.filter(acc => calcAccountMetrics(acc).hasActiveDebt).length;
+    }
+
+    function formatMoney(val) {
+      if (state.privacyMode) return '••••';
+      return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    }
+
+    // ---------------------------------------------------------
+    // 5. LANGUAGE DROPDOWN
+    // ---------------------------------------------------------
+    function renderLanguageMenu() {
+      const menu = document.getElementById('langDropdownMenu');
+      menu.innerHTML = '';
+      LANGUAGES.forEach(lang => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => {
+          state.lang = lang.code;
+          saveState();
+          document.getElementById('langDropdownMenu').classList.add('hidden');
+          renderAll();
+        };
+        const active = state.lang === lang.code;
+        btn.className = `w-full px-3.5 py-2 text-start text-xs flex items-center justify-between transition ${
+          active ? 'bg-emerald-50 text-emerald-800 font-extrabold' : 'text-slate-700 hover:bg-slate-50 font-semibold'
+        }`;
+        btn.innerHTML = `<span>${lang.label}</span><span class="font-mono uppercase text-[11px] text-slate-400">${lang.code}</span>`;
+        menu.appendChild(btn);
+      });
+    }
+
+    function toggleLangMenu(e) {
+      e.stopPropagation();
+      document.getElementById('langDropdownMenu').classList.toggle('hidden');
+    }
+
+    document.addEventListener('click', () => {
+      const menu = document.getElementById('langDropdownMenu');
+      if (menu) menu.classList.add('hidden');
+    });
+
+    // ---------------------------------------------------------
+    // 6. ONBOARDING / REGISTRATION MODAL
+    // ---------------------------------------------------------
+    function openOnboardingModal() {
+      onboardTypeSelected = state.accountType || 'company';
+      onboardMethodSelected = state.userProfile.contactMethod || 'phone';
+      document.getElementById('onboardFullName').value = state.userProfile.name || '';
+      document.getElementById('onboardCompanyName').value = state.userProfile.company || '';
+      document.getElementById('onboardCountrySelect').value = `${state.userProfile.countryCode || 'IQ'}|${state.userProfile.dialCode || '+964'}`;
+      syncDialCode();
+      if (onboardMethodSelected === 'phone') {
+        document.getElementById('onboardPhoneInput').value = (state.userProfile.contactValue || '').replace(/^\+\d+\s*/, '');
+      } else {
+        document.getElementById('onboardEmailInput').value = state.userProfile.contactValue || '';
+      }
+      updateOnboardUI();
+      document.getElementById('onboardingModal').classList.remove('hidden');
+    }
+
+    function closeOnboardingModal() {
+      state.onboardCompleted = true;
+      saveState();
+      document.getElementById('onboardingModal').classList.add('hidden');
+    }
+
+    function selectOnboardType(type) {
+      onboardTypeSelected = type;
+      updateOnboardUI();
+    }
+
+    function setOnboardMethod(method) {
+      onboardMethodSelected = method;
+      updateOnboardUI();
+    }
+
+    function syncDialCode() {
+      const raw = document.getElementById('onboardCountrySelect').value;
+      const [, dial] = raw.split('|');
+      document.getElementById('onboardDialPrefix').textContent = dial || '+964';
+    }
+
+    function updateOnboardUI() {
+      const indBtn = document.getElementById('onboardType-individual');
+      const compBtn = document.getElementById('onboardType-company');
+      indBtn.className = `p-3 rounded-2xl border text-start transition ${
+        onboardTypeSelected === 'individual' ? 'border-emerald-600 bg-emerald-50 text-emerald-950' : 'border-slate-200 bg-white text-slate-700'
+      }`;
+      compBtn.className = `p-3 rounded-2xl border text-start transition ${
+        onboardTypeSelected === 'company' ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : 'border-slate-200 bg-white text-slate-700'
+      }`;
+
+      const phoneBtn = document.getElementById('methodBtn-phone');
+      const emailBtn = document.getElementById('methodBtn-email');
+      phoneBtn.className = `px-2.5 py-1 rounded-lg transition ${onboardMethodSelected === 'phone' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}`;
+      emailBtn.className = `px-2.5 py-1 rounded-lg transition ${onboardMethodSelected === 'email' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}`;
+
+      document.getElementById('phoneInputGroup').classList.toggle('hidden', onboardMethodSelected !== 'phone');
+      document.getElementById('emailInputGroup').classList.toggle('hidden', onboardMethodSelected !== 'email');
+    }
+
+    function submitOnboarding(e) {
+      e.preventDefault();
+      const name = document.getElementById('onboardFullName').value.trim();
+      const company = document.getElementById('onboardCompanyName').value.trim();
+      const [countryCode, dialCode] = document.getElementById('onboardCountrySelect').value.split('|');
+      const contactValue = onboardMethodSelected === 'phone'
+        ? `${dialCode} ${document.getElementById('onboardPhoneInput').value.trim()}`.trim()
+        : document.getElementById('onboardEmailInput').value.trim();
+
+      state.accountType = onboardTypeSelected;
+      state.role = onboardTypeSelected === 'company' ? 'owner' : 'individual';
+      state.planId = onboardTypeSelected === 'company' ? 'starter' : 'free';
+      state.onboardCompleted = true;
+      state.userProfile = {
+        name,
+        company: company || name,
+        contactMethod: onboardMethodSelected,
+        countryCode,
+        dialCode,
+        contactValue
+      };
+      saveState();
+      document.getElementById('onboardingModal').classList.add('hidden');
+      renderAll();
+      showToast('LedgerPro: ' + name, 'success');
+    }
+
+    // ---------------------------------------------------------
+    // 7. ROLE, PLAN, NETWORK & PRIVACY ACTIONS
+    // ---------------------------------------------------------
+    function setActiveRole(role) {
+      state.role = role;
+      if (role === 'owner') {
+        state.accountType = 'company';
+        if (state.planId === 'free') state.planId = 'starter';
+      } else if (role === 'individual') {
+        state.accountType = 'individual';
+        state.planId = 'free';
+      }
+      saveState();
+      renderAll();
+    }
+
+    function openPlanModal() {
+      renderPlanModal();
+      document.getElementById('planModal').classList.remove('hidden');
+    }
+
+    function closePlanModal() {
+      document.getElementById('planModal').classList.add('hidden');
+    }
+
+    function setBillingCycle(cycle) {
+      state.billingCycle = cycle;
+      saveState();
+      renderPlanModal();
+    }
+
+    function selectPlan(planId) {
+      const plan = PLANS[planId];
+      if (!plan) return;
+      state.planId = planId;
+      if (planId === 'free') {
+        state.accountType = 'individual';
+        state.role = 'individual';
+      } else {
+        state.accountType = 'company';
+        if (state.role === 'individual') state.role = 'owner';
+      }
+      saveState();
+      renderPlanModal();
+      renderAll();
+      showToast(getPlanTitle(planId), 'success');
+    }
+
+    function renderPlanModal() {
+      const mBtn = document.getElementById('cycleBtn-monthly');
+      const yBtn = document.getElementById('cycleBtn-yearly');
+      const t = I18N[state.lang] || I18N.en;
+      mBtn.className = `px-3 py-1 rounded-lg transition ${state.billingCycle === 'monthly' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`;
+      yBtn.className = `px-3 py-1 rounded-lg transition ${state.billingCycle === 'yearly' ? 'bg-indigo-600 text-white' : 'text-slate-600'}`;
+
+      const cur = getCurrentPlan();
+      const devCounts = getActiveDeviceCounts();
+      const clientCount = cur.id === 'free' ? countActiveDebtsTotal() : state.accounts.length;
+      const clientCapText = cur.maxClients === Infinity ? '∞' : cur.maxClients;
+      const phoneCapText = cur.maxPhones === Infinity ? '∞' : cur.maxPhones;
+      const pcCapText = cur.maxComputers === Infinity ? '∞' : cur.maxComputers;
+
+      document.getElementById('planUsageSummaryBar').innerHTML = `
+        <div class="font-extrabold text-slate-900">${getT('activePlanLabel')} <span class="text-indigo-700">${getPlanTitle(cur.id)}</span></div>
+        <div class="flex flex-wrap gap-3 font-bold text-slate-700">
+          <span>${getT('clientsDebtsLabel')} <strong class="text-slate-900">${clientCount} / ${clientCapText}</strong></span>
+          <span>${t.phoneUnit}: <strong class="text-slate-900">${devCounts.phones} / ${phoneCapText}</strong></span>
+          <span>${t.pcUnit}: <strong class="text-slate-900">${devCounts.computers} / ${pcCapText}</strong></span>
+        </div>
+      `;
+
+      const grid = document.getElementById('plansGridContainer');
+      grid.innerHTML = '';
+
+      Object.values(PLANS).forEach(plan => {
+        const isCurrent = state.planId === plan.id;
+        const price = state.billingCycle === 'monthly' ? plan.monthly : plan.yearly;
+        const suffix = plan.id === 'free' ? getT('stmtConfirmed') && 'Free' : (state.billingCycle === 'monthly' ? '/ mo' : '/ yr');
+        const clientsLabel = plan.maxClients === Infinity
+          ? getT('unlimitedClients')
+          : (plan.id === 'free' ? getT('upTo3Debts') : getT('upToClients').replace('{n}', plan.maxClients));
+        const phonesLabel = plan.maxPhones === Infinity ? getT('unlimitedPhones') : `${plan.maxPhones} ${t.phoneUnit}`;
+        const pcLabel = plan.maxComputers === Infinity ? getT('unlimitedPcs') : `${plan.maxComputers} ${t.pcUnit}`;
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border flex flex-col justify-between transition ${
+          isCurrent ? 'border-2 border-indigo-600 bg-indigo-50/40 shadow-sm' : 'border-slate-200 bg-white'
+        }`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-extrabold uppercase text-slate-400">${plan.id}</span>
+              ${isCurrent ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white">✓</span>` : ''}
+            </div>
+            <h4 class="text-sm font-extrabold text-slate-900 mt-1">${getPlanTitle(plan.id)}</h4>
+            <div class="mt-2 flex items-baseline gap-1" dir="ltr">
+              <span class="text-2xl font-extrabold text-slate-900 tabular-nums">$${price}</span>
+              <span class="text-xs font-bold text-slate-500">${plan.id === 'free' ? '' : suffix}</span>
+            </div>
+            <ul class="mt-3 space-y-1.5 text-xs text-slate-700 font-semibold">
+              <li>• ${clientsLabel}</li>
+              <li>• ${getT('devicesLabel')} <strong>${phonesLabel} + ${pcLabel}</strong></li>
+              <li>• ${plan.adsEnabled ? getT('planAdsNote') : getT('planNoAdsNote')}</li>
+            </ul>
+          </div>
+          <button type="button" onclick="selectPlan('${plan.id}')" class="mt-4 w-full py-2 px-3 rounded-xl text-xs font-extrabold transition ${
+            isCurrent ? 'bg-indigo-600 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'
+          }">
+            ${isCurrent ? getT('currentPlanBtn') : getT('selectPlanBtn')}
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function toggleOnlineStatus() {
+      state.isOnline = !state.isOnline;
+      if (state.isOnline) {
+        let synced = 0;
+        state.accounts.forEach(a => a.transactions.forEach(tx => {
+          if (!tx.synced) {
+            tx.synced = true;
+            synced++;
+          }
+        }));
+        state.lastSync = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        if (synced > 0) showToast(`Synced ${synced}`, 'success');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function togglePrivacyMode() {
+      state.privacyMode = !state.privacyMode;
+      saveState();
+      renderAll();
+    }
+
+    function setTxFilter(filter) {
+      state.txFilter = filter;
+      saveState();
+      renderTransactions();
+    }
+
+    // ---------------------------------------------------------
+    // 8. PIN LOCK & TAB BLUR PROTECTION
+    // ---------------------------------------------------------
+    function lockApp() {
+      currentPinEntry = '';
+      updatePinDots();
+      document.getElementById('pinError').textContent = '';
+      document.getElementById('appLockOverlay').classList.remove('hidden');
+    }
+
+    function pressPinDigit(d) {
+      if (currentPinEntry.length >= 4) return;
+      currentPinEntry += d;
+      updatePinDots();
+      if (currentPinEntry.length === 4) {
+        if (currentPinEntry === state.pinCode) {
+          document.getElementById('appLockOverlay').classList.add('hidden');
+          currentPinEntry = '';
+        } else {
+          document.getElementById('pinError').textContent = 'Invalid PIN';
+          setTimeout(() => {
+            currentPinEntry = '';
+            updatePinDots();
+          }, 400);
+        }
+      }
+    }
+
+    function backspacePin() {
+      currentPinEntry = currentPinEntry.slice(0, -1);
+      updatePinDots();
+    }
+
+    function clearPinInput() {
+      currentPinEntry = '';
+      document.getElementById('pinError').textContent = '';
+      updatePinDots();
+    }
+
+    function updatePinDots() {
+      for (let i = 0; i < 4; i++) {
+        const dot = document.getElementById(`pinDot${i}`);
+        if (i < currentPinEntry.length) {
+          dot.classList.add('bg-emerald-400', 'border-emerald-400');
+          dot.classList.remove('border-slate-600');
+        } else {
+          dot.classList.remove('bg-emerald-400', 'border-emerald-400');
+          dot.classList.add('border-slate-600');
+        }
+      }
+    }
+
+    function updateAppPin() {
+      const val = document.getElementById('newPinInput').value.trim();
+      if (/^\d{4}$/.test(val)) {
+        state.pinCode = val;
+        document.getElementById('pinHintCode').textContent = val;
+        document.getElementById('newPinInput').value = '';
+        saveState();
+        showToast('PIN OK', 'success');
+      }
+    }
+
+    document.addEventListener('contextmenu', e => e.preventDefault());
+    document.addEventListener('copy', e => e.preventDefault());
+    document.addEventListener('keydown', e => {
+      if (
+        e.key === 'F12' ||
+        ((e.ctrlKey || e.metaKey) && ['c', 'C', 'u', 'U', 's', 'S', 'i', 'I', 'j', 'J'].includes(e.key))
+      ) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      document.body.classList.toggle('tab-blurred', document.hidden);
+    });
+    window.addEventListener('blur', () => {
+      document.body.classList.add('tab-blurred');
+    });
+    window.addEventListener('focus', () => {
+      document.body.classList.remove('tab-blurred');
+    });
+
+    // ---------------------------------------------------------
+    // 9. ACCOUNTS, TRANSACTIONS, INSTALLMENTS & EXPORTS
+    // ---------------------------------------------------------
+    function selectAccount(id) {
+      state.selectedCustomerId = id;
+      saveState();
+      renderAll();
+    }
+
+    function openNewCustomerModal() {
+      document.getElementById('newCustName').value = '';
+      document.getElementById('newCustCompany').value = '';
+      document.getElementById('newCustPhone').value = '';
+      document.getElementById('newCustNote').value = '';
+      document.getElementById('newCustomerModal').classList.remove('hidden');
+    }
+
+    function closeNewCustomerModal() {
+      document.getElementById('newCustomerModal').classList.add('hidden');
+    }
+
+    function submitNewCustomer(e) {
+      e.preventDefault();
+      const cur = getCurrentPlan();
+      if (cur.id !== 'free' && state.accounts.length >= cur.maxClients) {
+        closeNewCustomerModal();
+        openPlanModal();
+        showToast(`${getPlanTitle(cur.id)}: Max ${cur.maxClients}`, 'warning');
+        return;
+      }
+      const name = document.getElementById('newCustName').value.trim();
+      if (!name) return;
+      const newAcc = {
+        id: 'acc_' + Date.now(),
+        name,
+        company: document.getElementById('newCustCompany').value.trim() || 'Direct Account',
+        phone: document.getElementById('newCustPhone').value.trim() || '+964 750 000 0000',
+        note: document.getElementById('newCustNote').value.trim() || 'New account',
+        installments: [],
+        transactions: []
+      };
+      state.accounts.unshift(newAcc);
+      state.selectedCustomerId = newAcc.id;
+      saveState();
+      closeNewCustomerModal();
+      renderAll();
+    }
+
+    function openTransactionModal(type) {
+      const cur = getCurrentPlan();
+      if (type === 'debt' && cur.id === 'free') {
+        const acc = state.accounts.find(a => a.id === state.selectedCustomerId);
+        const alreadyActive = acc && calcAccountMetrics(acc).hasActiveDebt;
+        if (!alreadyActive && countActiveDebtsTotal() >= 3) {
+          openPlanModal();
+          showToast(getT('upTo3Debts'), 'warning');
+          return;
+        }
+      }
+      document.getElementById('txTypeInput').value = type;
+      document.getElementById('txAmountInput').value = '';
+      document.getElementById('txNoteInput').value = '';
+      document.getElementById('txActorSelect').value = state.role === 'collector' ? 'collector_sami' : (state.role === 'individual' ? 'customer_self' : 'owner');
+      document.getElementById('txModal').classList.remove('hidden');
+    }
+
+    function closeTxModal() {
+      document.getElementById('txModal').classList.add('hidden');
+    }
+
+    function submitTransactionForm(e) {
+      e.preventDefault();
+      const type = document.getElementById('txTypeInput').value;
+      const amount = parseFloat(document.getElementById('txAmountInput').value);
+      const actorId = document.getElementById('txActorSelect').value;
+      const method = document.getElementById('txMethodSelect').value;
+      const note = document.getElementById('txNoteInput').value.trim();
+      if (!amount || amount <= 0) return;
+
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId);
+      if (!acc) return;
+
+      const cur = getCurrentPlan();
+      if (type === 'debt' && cur.id === 'free' && !calcAccountMetrics(acc).hasActiveDebt && countActiveDebtsTotal() >= 3) {
+        closeTxModal();
+        openPlanModal();
+        showToast(getT('upTo3Debts'), 'warning');
+        return;
+      }
+
+      const actorMap = {
+        owner: 'Admin',
+        collector_sami: 'Maker: Sami',
+        collector_noor: 'Collector: Noor',
+        customer_self: 'Customer'
+      };
+
+      const status = actorId === 'owner' ? 'confirmed' : 'pending';
+
+      acc.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        refCode: 'LP-' + Math.floor(1000 + Math.random() * 9000),
+        type,
+        amount,
+        status,
+        actorId,
+        actorLabel: actorMap[actorId] || actorId,
+        method,
+        note: note || (type === 'debt' ? 'Debt recorded' : 'Payment notice'),
+        timestamp: new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        synced: state.isOnline,
+        rejectReason: ''
+      });
+
+      saveState();
+      closeTxModal();
+      renderAll();
+      showToast(state.isOnline ? 'OK' : 'Offline saved', state.isOnline ? 'success' : 'warning');
+    }
+
+    function approveTransaction(txId) {
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId);
+      if (!acc) return;
+      const tx = acc.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      tx.status = 'confirmed';
+      tx.synced = state.isOnline;
+      saveState();
+      renderAll();
+      showToast(`${tx.refCode} — OK`, 'success');
+    }
+
+    function openRejectModal(txId) {
+      document.getElementById('rejectTxIdInput').value = txId;
+      document.getElementById('rejectReasonInput').value = '';
+      document.getElementById('rejectModal').classList.remove('hidden');
+    }
+
+    function closeRejectModal() {
+      document.getElementById('rejectModal').classList.add('hidden');
+    }
+
+    function setRejectReason(r) {
+      document.getElementById('rejectReasonInput').value = r;
+    }
+
+    function confirmRejectTransaction() {
+      const txId = document.getElementById('rejectTxIdInput').value;
+      const reason = document.getElementById('rejectReasonInput').value.trim() || getT('rejectPreset1');
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId);
+      if (!acc) return;
+      const tx = acc.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      tx.status = 'rejected';
+      tx.rejectReason = reason;
+      tx.synced = state.isOnline;
+      saveState();
+      closeRejectModal();
+      renderAll();
+      showToast(`${tx.refCode} — Rejected`, 'danger');
+    }
+
+    function simulateFraudClaim() {
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId);
+      if (!acc) return;
+      acc.transactions.unshift({
+        id: 'tx_' + Date.now(),
+        refCode: 'LP-' + Math.floor(1000 + Math.random() * 9000),
+        type: 'payment',
+        amount: 100,
+        status: 'pending',
+        actorId: 'customer_self',
+        actorLabel: 'Customer',
+        method: 'Bank Transfer',
+        note: '$100 payment claim awaiting verification',
+        timestamp: new Date().toLocaleString([], { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        synced: state.isOnline,
+        rejectReason: ''
+      });
+      saveState();
+      renderAll();
+      showToast('$100 Pending', 'warning');
+    }
+
+    function openScheduleModal() {
+      document.getElementById('schedAmountInput').value = '';
+      document.getElementById('schedDateInput').value = new Date().toISOString().slice(0, 10);
+      document.getElementById('schedNoteInput').value = '';
+      document.getElementById('scheduleModal').classList.remove('hidden');
+    }
+
+    function closeScheduleModal() {
+      document.getElementById('scheduleModal').classList.add('hidden');
+    }
+
+    function submitInstallment(e) {
+      e.preventDefault();
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId);
+      if (!acc) return;
+      acc.installments.push({
+        id: 'inst_' + Date.now(),
+        amount: parseFloat(document.getElementById('schedAmountInput').value),
+        dueDate: document.getElementById('schedDateInput').value,
+        note: document.getElementById('schedNoteInput').value.trim() || 'Installment',
+        paid: false
+      });
+      saveState();
+      closeScheduleModal();
+      renderInstallments();
+    }
+
+    function toggleInstallmentPaid(instId) {
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId);
+      if (!acc) return;
+      const inst = acc.installments.find(i => i.id === instId);
+      if (!inst) return;
+      inst.paid = !inst.paid;
+      saveState();
+      renderInstallments();
+    }
+
+    function openCloudModal() {
+      document.getElementById('lastSyncTimeText').textContent = state.lastSync;
+      renderDevices();
+      document.getElementById('cloudModal').classList.remove('hidden');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.add('hidden');
+    }
+
+    function toggleRevokeDevice(devId) {
+      const dev = state.devices.find(d => d.id === devId);
+      if (!dev) return;
+      if (dev.status === 'revoked') {
+        const cur = getCurrentPlan();
+        const counts = getActiveDeviceCounts();
+        if (dev.deviceType === 'phone' && counts.phones >= cur.maxPhones) {
+          showToast(`Max ${cur.maxPhones} ${getT('phoneUnit')}`, 'warning');
+          return;
+        }
+        if (dev.deviceType === 'computer' && counts.computers >= cur.maxComputers) {
+          showToast(`Max ${cur.maxComputers} ${getT('pcUnit')}`, 'warning');
+          return;
+        }
+      }
+      dev.status = dev.status === 'active' ? 'revoked' : 'active';
+      saveState();
+      renderDevices();
+      renderAll();
+    }
+
+    function simulateLinkDevice(deviceType) {
+      const cur = getCurrentPlan();
+      const counts = getActiveDeviceCounts();
+      if (deviceType === 'phone' && counts.phones >= cur.maxPhones) {
+        closeCloudModal();
+        openPlanModal();
+        showToast(`Max ${cur.maxPhones} ${getT('phoneUnit')}`, 'warning');
+        return;
+      }
+      if (deviceType === 'computer' && counts.computers >= cur.maxComputers) {
+        closeCloudModal();
+        openPlanModal();
+        showToast(`Max ${cur.maxComputers} ${getT('pcUnit')}`, 'warning');
+        return;
+      }
+      const num = state.devices.length + 1;
+      state.devices.push({
+        id: 'dev_' + Date.now(),
+        deviceType,
+        name: deviceType === 'phone' ? `Field Phone #${num}` : `Branch PC #${num}`,
+        area: 'Branch',
+        status: 'active',
+        lastSeen: 'Now'
+      });
+      saveState();
+      renderDevices();
+      renderAll();
+      showToast('OK', 'success');
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LedgerPro_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetDemoData() {
+      state = defaultState();
+      saveState();
+      closeCloudModal();
+      renderAll();
+    }
+
+    function openStatementPreview() {
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId) || state.accounts[0];
+      if (!acc) return;
+      const m = calcAccountMetrics(acc);
+
+      document.getElementById('stmtCustomerHeading').textContent = `${acc.name} — ${acc.company}`;
+      document.getElementById('stmtMetaLine').textContent = `${acc.phone} • ${new Date().toLocaleDateString()}`;
+
+      document.getElementById('stmtSummaryBox').innerHTML = `
+        <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div class="text-[11px] font-bold text-emerald-800">${getT('stmtConfirmed')}</div>
+          <div class="text-base font-extrabold text-emerald-700 tabular-nums">${formatMoney(m.confirmedRemaining)}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200">
+          <div class="text-[11px] font-bold text-amber-800">${getT('stmtPending')}</div>
+          <div class="text-base font-extrabold text-amber-700 tabular-nums">${formatMoney(m.pendingPayment)}</div>
+        </div>
+        <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200">
+          <div class="text-[11px] font-bold text-rose-800">${getT('stmtRejected')}</div>
+          <div class="text-base font-extrabold text-rose-700 tabular-nums">${formatMoney(m.rejectedPayment)}</div>
+        </div>
+      `;
+
+      const rows = document.getElementById('stmtRowsContainer');
+      rows.innerHTML = '';
+      acc.transactions.forEach(tx => {
+        const div = document.createElement('div');
+        div.className = 'p-3 rounded-xl border border-slate-200 flex items-center justify-between gap-2 text-xs';
+        div.innerHTML = `
+          <div>
+            <span class="font-mono font-bold text-slate-500">${tx.refCode}</span> •
+            <span class="font-bold text-slate-800">${tx.note}</span>
+            <div class="text-[11px] text-slate-400">${tx.timestamp} • ${tx.actorLabel} • ${tx.method}</div>
+          </div>
+          <div class="text-end font-extrabold tabular-nums" dir="ltr">${tx.type === 'debt' ? '+' : '-'}${formatMoney(tx.amount)} (${getT('statusBadge')[tx.status]})</div>
+        `;
+        rows.appendChild(div);
+      });
+
+      document.getElementById('statementModal').classList.remove('hidden');
+    }
+
+    function closeStatementModal() {
+      document.getElementById('statementModal').classList.add('hidden');
+    }
+
+    function exportStatementCSV() {
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId) || state.accounts[0];
+      if (!acc) return;
+      const headers = ['RefCode', 'Account', 'Company', 'Type', 'Amount', 'Status', 'Actor', 'Method', 'Note', 'Timestamp'];
+      const lines = [headers.join(',')];
+      acc.transactions.forEach(tx => {
+        const row = [
+          tx.refCode,
+          `"${acc.name.replace(/"/g, '""')}"`,
+          `"${acc.company.replace(/"/g, '""')}"`,
+          tx.type,
+          tx.amount,
+          tx.status,
+          `"${tx.actorLabel.replace(/"/g, '""')}"`,
+          `"${tx.method.replace(/"/g, '""')}"`,
+          `"${tx.note.replace(/"/g, '""')}"`,
+          `"${tx.timestamp}"`
+        ];
+        lines.push(row.join(','));
+      });
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LedgerPro_Statement_${acc.id}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ---------------------------------------------------------
+    // 10. MAIN RENDER ORCHESTRATOR
+    // ---------------------------------------------------------
+    function renderAll() {
+      const langObj = LANGUAGES.find(l => l.code === state.lang) || LANGUAGES[0];
+      const t = I18N[state.lang] || I18N.en;
+
+      document.documentElement.lang = langObj.code;
+      document.documentElement.dir = langObj.dir;
+      document.getElementById('activeLangCodeLabel').textContent = langObj.code.toUpperCase();
+
+      applyStaticTranslations();
+
+      const curPlan = getCurrentPlan();
+      const devCounts = getActiveDeviceCounts();
+      const badgeEl = document.getElementById('workspaceBadge');
+      if (badgeEl) badgeEl.textContent = getPlanTitle(curPlan.id);
+
+      const userSummaryEl = document.getElementById('activeUserSummary');
+      if (userSummaryEl) {
+        userSummaryEl.textContent = `${state.userProfile.name} (${state.userProfile.contactValue})`;
+      }
+
+      const adBannerEl = document.getElementById('freeAdBanner');
+      if (adBannerEl) adBannerEl.classList.toggle('hidden', !curPlan.adsEnabled);
+
+      const netBtn = document.getElementById('networkStatusBtn');
+      const netDot = document.getElementById('networkDot');
+      const netLabel = document.getElementById('networkLabel');
+      const offlineBannerEl = document.getElementById('offlineBanner');
+      if (state.isOnline) {
+        if (netBtn) netBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-emerald-50 text-emerald-700 border-emerald-200 transition active:scale-95';
+        if (netDot) netDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (netLabel) netLabel.textContent = t.online;
+        if (offlineBannerEl) offlineBannerEl.classList.add('hidden');
+      } else {
+        if (netBtn) netBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border bg-amber-100 text-amber-900 border-amber-300 transition active:scale-95';
+        if (netDot) netDot.className = 'w-2 h-2 rounded-full bg-amber-600';
+        if (netLabel) netLabel.textContent = t.offline;
+        if (offlineBannerEl) offlineBannerEl.classList.remove('hidden');
+      }
+
+      const eyeOpenEl = document.getElementById('eyeOpenIcon');
+      const eyeClosedEl = document.getElementById('eyeClosedIcon');
+      if (eyeOpenEl) eyeOpenEl.classList.toggle('hidden', state.privacyMode);
+      if (eyeClosedEl) eyeClosedEl.classList.toggle('hidden', !state.privacyMode);
+
+      const roleDescEl = document.getElementById('roleDescription');
+      if (roleDescEl && t.roles && t.roles[state.role]) {
+        roleDescEl.textContent = t.roles[state.role].desc;
+      }
+
+      ['owner', 'collector', 'individual'].forEach(r => {
+        const btn = document.getElementById(`roleBtn-${r}`);
+        if (btn) {
+          if (t.roles && t.roles[r]) btn.textContent = t.roles[r].label;
+          btn.className = `px-2.5 py-1.5 rounded-lg text-xs font-bold transition whitespace-nowrap ${
+            state.role === r ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+          }`;
+        }
+      });
+
+      const planPriceNow = state.billingCycle === 'monthly' ? curPlan.monthly : curPlan.yearly;
+      const pCap = curPlan.maxPhones === Infinity ? '∞' : curPlan.maxPhones;
+      const cCap = curPlan.maxComputers === Infinity ? '∞' : curPlan.maxComputers;
+      const planBadgeTextEl = document.getElementById('planBadgeText');
+      if (planBadgeTextEl) {
+        planBadgeTextEl.textContent = curPlan.id === 'free'
+          ? t.freePlanPill
+          : `${getPlanTitle(curPlan.id)} ($${planPriceNow}) • ${devCounts.phones}/${pCap} ${t.phoneUnit} • ${devCounts.computers}/${cCap} ${t.pcUnit}`;
+      }
+
+      let sumConf = 0, sumPend = 0, sumRej = 0;
+      state.accounts.forEach(a => {
+        const m = calcAccountMetrics(a);
+        sumConf += m.confirmedRemaining;
+        sumPend += m.pendingPayment;
+        sumRej += m.rejectedPayment;
+      });
+      const kpiConfEl = document.getElementById('kpiConfirmedValue');
+      const kpiPendEl = document.getElementById('kpiPendingValue');
+      const kpiRejEl = document.getElementById('kpiRejectedValue');
+      if (kpiConfEl) kpiConfEl.textContent = formatMoney(sumConf);
+      if (kpiPendEl) kpiPendEl.textContent = formatMoney(sumPend);
+      if (kpiRejEl) kpiRejEl.textContent = formatMoney(sumRej);
+
+      const activeDebtsCount = curPlan.id === 'free' ? countActiveDebtsTotal() : state.accounts.length;
+      const maxCapLabel = curPlan.maxClients === Infinity ? '∞' : curPlan.maxClients;
+      const kpiQuotaLabelEl = document.getElementById('kpiQuotaLabel');
+      const kpiQuotaValueEl = document.getElementById('kpiQuotaValue');
+      const kpiQuotaSubEl = document.getElementById('kpiQuotaSub');
+      if (kpiQuotaLabelEl) kpiQuotaLabelEl.textContent = curPlan.id === 'free' ? t.kpiQuotaFree : t.kpiQuotaCompany;
+      if (kpiQuotaValueEl) kpiQuotaValueEl.textContent = `${activeDebtsCount} / ${maxCapLabel}`;
+      if (kpiQuotaSubEl) kpiQuotaSubEl.textContent = `${devCounts.phones}/${pCap} ${t.phoneUnit} • ${devCounts.computers}/${cCap} ${t.pcUnit}`;
+
+      const companyPanelEl = document.getElementById('companyOpsPanel');
+      if (companyPanelEl) companyPanelEl.classList.toggle('hidden', state.role !== 'owner');
+      if (state.role === 'owner') renderCompanyPanel();
+
+      renderLanguageMenu();
+      renderCustomerList();
+      renderActiveAccount();
+      renderInstallments();
+      renderTransactions();
+    }
+
+    function renderCompanyPanel() {
+      const t = I18N[state.lang] || I18N.en;
+      const curPlan = getCurrentPlan();
+      const devCounts = getActiveDeviceCounts();
+      const pCap = curPlan.maxPhones === Infinity ? '∞' : curPlan.maxPhones;
+      const cCap = curPlan.maxComputers === Infinity ? '∞' : curPlan.maxComputers;
+      const badge = document.getElementById('companyDevicesQuotaBadge');
+      if (badge) badge.textContent = `${devCounts.phones}/${pCap} ${t.phoneUnit} • ${devCounts.computers}/${cCap} ${t.pcUnit}`;
+
+      const totals = { 'Maker: Sami': 0, 'Collector: Noor': 0 };
+      state.accounts.forEach(acc => {
+        acc.transactions.forEach(tx => {
+          if (tx.type === 'payment' && tx.status === 'confirmed' && Object.prototype.hasOwnProperty.call(totals, tx.actorLabel)) {
+            totals[tx.actorLabel] += Number(tx.amount);
+          }
+        });
+      });
+
+      const list = document.getElementById('collectorsSummaryList');
+      list.innerHTML = '';
+      Object.entries(totals).forEach(([name, amt]) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200';
+        row.innerHTML = `<span class="font-bold text-slate-800">${name}</span><span class="font-extrabold text-emerald-700 tabular-nums">${formatMoney(amt)}</span>`;
+        list.appendChild(row);
+      });
+    }
+
+    function renderCustomerList() {
+      const t = I18N[state.lang] || I18N.en;
+      const q = document.getElementById('customerSearchInput').value.trim().toLowerCase();
+      const box = document.getElementById('customerListContainer');
+      box.innerHTML = '';
+
+      const matches = state.accounts.filter(acc =>
+        acc.name.toLowerCase().includes(q) ||
+        acc.phone.toLowerCase().includes(q) ||
+        acc.company.toLowerCase().includes(q)
+      );
+
+      matches.forEach(acc => {
+        const m = calcAccountMetrics(acc);
+        const selected = acc.id === state.selectedCustomerId;
+        let matchTag = '';
+        if (q) {
+          if (acc.name.toLowerCase().includes(q)) matchTag = t.matchedBy.name;
+          else if (acc.company.toLowerCase().includes(q)) matchTag = t.matchedBy.company;
+          else if (acc.phone.toLowerCase().includes(q)) matchTag = t.matchedBy.phone;
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectAccount(acc.id);
+        btn.className = `w-full text-start p-3.5 transition flex items-center justify-between gap-2 ${
+          selected ? 'bg-emerald-50/80 border-s-4 border-emerald-600' : 'hover:bg-slate-50'
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="font-bold text-sm text-slate-900 truncate">${acc.name}</div>
+            <div class="text-xs text-slate-500 truncate">${acc.company} • <span dir="ltr">${acc.phone}</span></div>
+            ${matchTag ? `<span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${matchTag}</span>` : ''}
+          </div>
+          <div class="text-end shrink-0">
+            <div class="text-sm font-extrabold text-slate-900 tabular-nums">${formatMoney(m.confirmedRemaining)}</div>
+            ${m.pendingPayment > 0 ? `<div class="text-[11px] font-bold text-amber-600 tabular-nums">+${formatMoney(m.pendingPayment)}</div>` : ''}
+          </div>
+        `;
+        box.appendChild(btn);
+      });
+    }
+
+    function renderActiveAccount() {
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId) || state.accounts[0];
+      if (!acc) return;
+      const m = calcAccountMetrics(acc);
+
+      document.getElementById('activeCustomerName').textContent = acc.name;
+      document.getElementById('activeCustomerCompany').textContent = acc.company;
+      document.getElementById('activeCustomerPhone').textContent = acc.phone;
+      document.getElementById('activeCustomerNote').textContent = acc.note;
+
+      document.getElementById('activeConfirmedBalance').textContent = formatMoney(m.confirmedRemaining);
+      document.getElementById('activePendingBalance').textContent = formatMoney(m.pendingPayment);
+
+      document.getElementById('fraudAlertBanner').classList.toggle('hidden', m.pendingPayment <= 0);
+      document.getElementById('repeatFraudRadarBanner').classList.toggle('hidden', !m.hasRecentRejectedFollowup);
+    }
+
+    function renderInstallments() {
+      const t = I18N[state.lang] || I18N.en;
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId) || state.accounts[0];
+      const box = document.getElementById('installmentsContainer');
+      box.innerHTML = '';
+      if (!acc || !acc.installments.length) return;
+
+      acc.installments.forEach(inst => {
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-xl border flex items-center justify-between gap-2 text-xs ${
+          inst.paid ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 border-slate-200'
+        }`;
+        row.innerHTML = `
+          <div>
+            <span class="font-extrabold text-slate-900">${inst.note}</span>
+            <span class="text-slate-500 mx-1">•</span>
+            <span class="font-mono text-slate-600" dir="ltr">${inst.dueDate}</span>
+            <span class="ms-2 px-2 py-0.5 rounded-full text-[10px] font-bold ${inst.paid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${inst.paid ? t.paidBadge : t.dueBadge}
+            </span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-extrabold tabular-nums">${formatMoney(inst.amount)}</span>
+            <button type="button" onclick="toggleInstallmentPaid('${inst.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold">
+              ${inst.paid ? '↺' : t.markPaidBtn}
+            </button>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    function renderTransactions() {
+      const t = I18N[state.lang] || I18N.en;
+      const acc = state.accounts.find(a => a.id === state.selectedCustomerId) || state.accounts[0];
+      if (!acc) return;
+
+      ['all', 'pending', 'confirmed', 'rejected'].forEach(f => {
+        const btn = document.getElementById(`filterBtn-${f}`);
+        btn.textContent = t.filters[f];
+        btn.className = `px-2.5 py-1 rounded-lg transition ${
+          state.txFilter === f ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+        }`;
+      });
+
+      const box = document.getElementById('transactionsContainer');
+      box.innerHTML = '';
+
+      const list = acc.transactions.filter(tx => state.txFilter === 'all' || tx.status === state.txFilter);
+      list.forEach(tx => {
+        const badgeStyles = {
+          confirmed: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          pending: 'bg-amber-100 text-amber-900 border-amber-300',
+          rejected: 'bg-rose-100 text-rose-800 border-rose-200'
+        };
+        const borderStyles = {
+          confirmed: 'border-slate-200 bg-white',
+          pending: 'border-amber-300 bg-amber-50/40',
+          rejected: 'border-rose-200 bg-rose-50/40'
+        };
+
+        let controls = '';
+        if (tx.status === 'pending' && state.role === 'owner') {
+          controls = `
+            <div class="mt-3 pt-2.5 border-t border-amber-200/80 flex flex-wrap gap-2">
+              <button type="button" onclick="approveTransaction('${tx.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✓ ${t.approveBtn}</button>
+              <button type="button" onclick="openRejectModal('${tx.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">✕ ${t.rejectBtn}</button>
+            </div>
+          `;
+        }
+
+        const card = document.createElement('div');
+        card.className = `p-4 rounded-2xl border ${borderStyles[tx.status] || 'border-slate-200 bg-white'}`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-xs font-extrabold text-slate-500">${tx.refCode}</span>
+                <span class="text-xs font-extrabold text-slate-900">${t.typeLabel[tx.type]}</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badgeStyles[tx.status]}">${t.statusBadge[tx.status]}</span>
+                ${!tx.synced ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300">Offline</span>` : ''}
+              </div>
+              <p class="text-xs sm:text-sm text-slate-700 font-medium">${tx.note}</p>
+              ${tx.rejectReason ? `<p class="text-xs font-bold text-rose-700">⚠️ ${tx.rejectReason}</p>` : ''}
+              <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-1.5">
+                <span>${tx.actorLabel}</span>
+                <span>•</span>
+                <span>${tx.method}</span>
+                <span>•</span>
+                <span dir="ltr">${tx.timestamp}</span>
+              </div>
+            </div>
+            <div class="text-lg sm:text-xl font-extrabold tabular-nums shrink-0 ${tx.status === 'rejected' ? 'line-through text-rose-500' : 'text-slate-900'}" dir="ltr">
+              ${tx.type === 'debt' ? '+' : '-'}${formatMoney(tx.amount)}
+            </div>
+          </div>
+          ${controls}
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function renderDevices() {
+      const t = I18N[state.lang] || I18N.en;
+      const cur = getCurrentPlan();
+      const counts = getActiveDeviceCounts();
+      const pCap = cur.maxPhones === Infinity ? '∞' : cur.maxPhones;
+      const cCap = cur.maxComputers === Infinity ? '∞' : cur.maxComputers;
+      const quotaEl = document.getElementById('modalDeviceQuotaText');
+      if (quotaEl) quotaEl.textContent = `${t.phoneUnit}: ${counts.phones}/${pCap} • ${t.pcUnit}: ${counts.computers}/${cCap}`;
+
+      const box = document.getElementById('devicesContainer');
+      box.innerHTML = '';
+      state.devices.forEach(dev => {
+        const revoked = dev.status === 'revoked';
+        const typeBadge = dev.deviceType === 'computer' ? `💻 ${t.pcUnit}` : `📱 ${t.phoneUnit}`;
+        const row = document.createElement('div');
+        row.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 ${revoked ? 'bg-rose-50 border-rose-200' : 'bg-slate-50 border-slate-200'}`;
+        row.innerHTML = `
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">${typeBadge}</span>
+              <span class="text-xs font-extrabold text-slate-900">${dev.name}</span>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-0.5">${dev.area} • ${revoked ? `<span class="text-rose-600 font-bold">${getT('deviceRevoked')}</span>` : `<span class="text-emerald-700 font-bold">${getT('deviceActive')}</span>`}</div>
+          </div>
+          <button type="button" onclick="toggleRevokeDevice('${dev.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold ${revoked ? 'bg-slate-200 text-slate-800' : 'bg-rose-600 text-white'}">
+            ${revoked ? getT('relinkBtn') : getT('unlinkBtn')}
+          </button>
+        `;
+        box.appendChild(row);
+      });
+    }
+
+    window.onload = function () {
+      try {
+        const svgIcon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#059669"/><path fill="#ffffff" d="M96 34l54 22v42c0 35-23 66-54 76-31-10-54-41-54-76V56l54-22zm-9 84l34-34-10-10-24 24-12-12-10 10 22 22z"/></svg>`);
+        const manifest = {
+          name: 'LedgerPro',
+          short_name: 'LedgerPro',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#f1f5f9',
+          theme_color: '#059669',
+          icons: [
+            {
+              src: `data:image/svg+xml,${svgIcon}`,
+              sizes: '192x192 512x512',
+              type: 'image/svg+xml',
+              purpose: 'any maskable'
+            }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const manifestUrl = URL.createObjectURL(manifestBlob);
+        const linkEl = document.getElementById('pwaManifestLink');
+        if (linkEl) linkEl.href = manifestUrl;
+      } catch (err) {
+        console.error(err);
+      }
+      renderAll();
+    };
+  </script>
+</body>
+</html>
